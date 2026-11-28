@@ -117,7 +117,6 @@ class Commuter() : User() {
      * @param destinationId The new destination ID.
      * */
     private fun onDestinationChanged(destinationId: String?){
-        onRouteEnd();
         if (destinationId != null) {
             this.destinationId = destinationId
             navigator.calculateRoute(this::onRouteStart);
@@ -162,10 +161,11 @@ class Commuter() : User() {
     /**
      * Starts the commuter's update loop.
      *
-     * This function should be called when a route is started.
+     * This function should be called after a route is calculated.
      * */
     public fun onRouteStart(navigator: Navigator){
-        Log.d("routeDebug", "onRouteStart()");
+        onRouteEnd(navigator);
+
         this.setRoute(navigator.currentRouteSegment);
         navigator.startGuidance() // Start turn-by-turn guidance along the current route.
 
@@ -179,14 +179,19 @@ class Commuter() : User() {
     }
 
     /**
+     * Stops guidance and clears the navigator's destinations.
      * Sets `route` to `null`.
      * Stops the commuter's update loop.
      *
      * This function should be called when the route is finished.
      * */
-    public fun onRouteEnd(){
+    public fun onRouteEnd(navigator: Navigator){
+        navigator.stopGuidance()
+        navigator.clearDestinations()
+
         this.isRunning = false; //kills the thread
-        this.route = null; // `route` COULD be used as the condition instead, but the caller might accidentally stop the update loop by setting it to null
+        this.route = null;
+        database.setRoute(null);
     }
 
     /**

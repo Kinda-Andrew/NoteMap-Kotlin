@@ -95,7 +95,7 @@ class NavigationManager {
      */
     public fun calculateRoute(callback: (Navigator) -> Unit) {
         val placeId = user!!.getCommuterDestinationId();
-        if (mNavigator == null) return;
+        if (mNavigator == null || placeId == "") return;
 
         val destination: Waypoint?
         try {
@@ -105,8 +105,6 @@ class NavigationManager {
             return
         }
 
-        Log.d("RouteDebug", "Destination: $placeId")
-        Log.d("RouteDebug", "Options: $mRoutingOptions")
         // Create a future to await the result of the asynchronous navigator task.
         mNavigator?.setDestination(destination, mRoutingOptions) { routeDescription ->
             when (routeDescription.routeStatus) {

@@ -46,58 +46,67 @@ class DatabaseManager(
     private val lastLocationField = ref.child("lastLocation");
 
     init{
-        noteField.setValue("placeholder"); //for debugging
-    }
-
-    init{
         // setup listeners for when data changes
         // for most of these im currently assuming there is no malformed data
 
+        noteListener?.let { noteField.removeEventListener(it) } //remove previously registered listener
+        noteListener = null;
         if (onNoteChanged != null) {
-            noteField.addValueEventListener(object : ValueEventListener {
+            noteListener = object : ValueEventListener {
                 override fun onDataChange(data: DataSnapshot) {
                     onNoteChanged((data.value as String?));
                 }
 
                 override fun onCancelled(e: DatabaseError) {}
-            })
+            }
+
+            noteField.addValueEventListener(noteListener!!);
         }
 
+        destinationListener?.let { destinationField.removeEventListener(it) }
+        destinationListener = null;
         if (onDestinationChanged != null) {
-            destinationField.addValueEventListener(object : ValueEventListener {
+            destinationListener = object : ValueEventListener {
                 override fun onDataChange(data: DataSnapshot) {
                     onDestinationChanged((data.value as String?));
                 }
 
                 override fun onCancelled(e: DatabaseError) {}
-            })
+            }
+
+            destinationField.addValueEventListener(destinationListener!!);
         }
 
+        routeListener?.let { routeField.removeEventListener(it) }
+        routeListener = null;
         if (onRouteChanged != null) {
-            routeField.addValueEventListener(object : ValueEventListener {
+            routeListener = object : ValueEventListener {
                 override fun onDataChange(data: DataSnapshot) {
-                    var list : ArrayList<LatLng>? = null;
-                    list = ArrayList();
+                    var list : ArrayList<LatLng> = ArrayList();
                     for (latLng in data.children) {
                         val lat = latLng.child("lat").value as Double?;
                         val lng = latLng.child("lng").value as Double?;
                         if (lat != null && lng != null) {
-                            list!!.add(LatLng(lat, lng));
+                            list.add(LatLng(lat, lng));
                         }
                         else{
-                            list = null; //found malformed data
-                            break;
+                            onRouteChanged(null); //found malformed data
                         }
                     }
+
                     onRouteChanged(list);
                 }
 
                 override fun onCancelled(e: DatabaseError) {}
-            })
+            }
+
+            routeField.addValueEventListener(routeListener!!)
         }
 
+        locationListener?.let { lastLocationField.removeEventListener(it) }
+        locationListener = null;
         if (onLastLocationChanged != null) {
-            lastLocationField.addValueEventListener(object : ValueEventListener {
+            locationListener = object : ValueEventListener {
                 override fun onDataChange(data: DataSnapshot) {
                     val lat = data.child("lat").value as Double?;
                     val lng = data.child("lng").value as Double?;
@@ -110,7 +119,9 @@ class DatabaseManager(
                 }
 
                 override fun onCancelled(e: DatabaseError) {}
-            })
+            }
+
+            lastLocationField.addValueEventListener(locationListener!!)
         }
     }
 
@@ -142,5 +153,9 @@ class DatabaseManager(
     }
     companion object{
         private val URL = "https://notemap-database-default-rtdb.firebaseio.com/";
+        private var noteListener: ValueEventListener? = null;
+        private var destinationListener: ValueEventListener? = null;
+        private var routeListener: ValueEventListener? = null;
+        private var locationListener: ValueEventListener? = null;
     }
 }
