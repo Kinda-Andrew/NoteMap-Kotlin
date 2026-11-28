@@ -116,11 +116,10 @@ class Commuter() : User() {
         this.isRunning = false;
         navigator.stopNavigation()
 
-        if (destinationId != null) {
-            this.destinationId = destinationId
-            navigator.calculateRoute(this::onRouteStart, this::onRouteEnd);
-        }
-        else this.destinationId = "";
+        val id = destinationId ?: "";
+
+        this.destinationId = id
+        navigator.calculateRoute(this::onRouteStart, this::onRouteEnd);
     }
 
 
