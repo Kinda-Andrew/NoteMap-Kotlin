@@ -119,7 +119,7 @@ class Commuter() : User() {
     private fun onDestinationChanged(destinationId: String?){
         onRouteEnd();
         if (destinationId != null) {
-            this.destinationId = "destinationId"
+            this.destinationId = destinationId
             navigator.calculateRoute(this::onRouteStart);
         }
         else this.destinationId = "";

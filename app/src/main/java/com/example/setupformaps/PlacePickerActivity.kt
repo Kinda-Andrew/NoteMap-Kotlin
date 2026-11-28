@@ -45,7 +45,8 @@ class PlacePickerActivity : AppCompatActivity() {
                             .fetchPlace(request)
                             .addOnSuccessListener { response ->
                                 setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
-                                user!!.setCommuterDestinationId(response.place.id);
+                                user!!.setCommuterDestinationId(response.place.id!!);
+                                Log.d("testing??", "place id: " + response.place.id);
                                 finish()
                             }
                             .addOnFailureListener { exception ->
