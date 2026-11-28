@@ -95,7 +95,12 @@ class NavigationManager {
      */
     public fun calculateRoute(callback: (Navigator) -> Unit) {
         val placeId = user!!.getCommuterDestinationId();
-        if (mNavigator == null || placeId == "") return;
+        if (mNavigator == null) return;
+        else if (placeId == ""){
+            mNavigator!!.stopGuidance();
+            mNavigator!!.clearDestinations();
+            return;
+        }
 
         val destination: Waypoint?
         try {

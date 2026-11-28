@@ -81,12 +81,9 @@ class Commuter() : User() {
         else return route!!.latLngs;
     }
 
-    /**
-     * Sets the commuter's route.
-     *
-     * @param route The `RouteSegment` representing the user's current route
-     * */
+
     private fun setRoute(route: RouteSegment?){
+        Log.d("setroute", "route: " + route);
         this.route = route; //route can only be set by the commuter so we are doing this immediately
         database.setRoute(route);
     }
@@ -164,8 +161,6 @@ class Commuter() : User() {
      * This function should be called after a route is calculated.
      * */
     public fun onRouteStart(navigator: Navigator){
-        onRouteEnd(navigator);
-
         this.setRoute(navigator.currentRouteSegment);
         navigator.startGuidance() // Start turn-by-turn guidance along the current route.
 
@@ -185,10 +180,7 @@ class Commuter() : User() {
      *
      * This function should be called when the route is finished.
      * */
-    public fun onRouteEnd(navigator: Navigator){
-        navigator.stopGuidance()
-        navigator.clearDestinations()
-
+    public fun onRouteEnd(){
         this.isRunning = false; //kills the thread
         this.route = null;
         database.setRoute(null);
