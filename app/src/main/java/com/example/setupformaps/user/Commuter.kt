@@ -83,7 +83,6 @@ class Commuter() : User() {
 
 
     private fun setRoute(route: RouteSegment?){
-        Log.d("setroute", "route: " + route);
         this.route = route; //route can only be set by the commuter so we are doing this immediately
         database.setRoute(route);
     }
@@ -114,9 +113,12 @@ class Commuter() : User() {
      * @param destinationId The new destination ID.
      * */
     private fun onDestinationChanged(destinationId: String?){
+        this.isRunning = false;
+        navigator.stopNavigation()
+
         if (destinationId != null) {
             this.destinationId = destinationId
-            navigator.calculateRoute(this::onRouteStart);
+            navigator.calculateRoute(this::onRouteStart, this::onRouteEnd);
         }
         else this.destinationId = "";
     }
@@ -160,9 +162,9 @@ class Commuter() : User() {
      *
      * This function should be called after a route is calculated.
      * */
-    public fun onRouteStart(navigator: Navigator){
-        this.setRoute(navigator.currentRouteSegment);
-        navigator.startGuidance() // Start turn-by-turn guidance along the current route.
+    public fun onRouteStart(n: Navigator){
+        this.setRoute(n.currentRouteSegment);
+        n.startGuidance() // Start turn-by-turn guidance along the current route.
 
         isRunning = true;
         Thread{
@@ -180,7 +182,10 @@ class Commuter() : User() {
      *
      * This function should be called when the route is finished.
      * */
-    public fun onRouteEnd(){
+    public fun onRouteEnd(n : Navigator){
+        n.stopGuidance()
+        n.clearDestinations()
+
         this.isRunning = false; //kills the thread
         this.route = null;
         database.setRoute(null);

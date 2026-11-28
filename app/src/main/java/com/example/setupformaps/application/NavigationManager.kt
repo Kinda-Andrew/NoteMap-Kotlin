@@ -18,6 +18,7 @@ import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
+import com.google.android.libraries.places.api.model.kotlin.place
 
 class NavigationManager {
     private var mNavigator: Navigator? = null
@@ -58,7 +59,7 @@ class NavigationManager {
                     mRoutingOptions = RoutingOptions()
                     mRoutingOptions?.travelMode(RoutingOptions.TravelMode.WALKING)
 
-                    calculateRoute((user as Commuter)::onRouteStart);
+                    calculateRoute((user as Commuter)::onRouteStart, (user as Commuter)::onRouteEnd);
                 }
 
                 /**
@@ -93,52 +94,65 @@ class NavigationManager {
      * Requests directions from the user's current location to a specific place (provided by the
      * Google Places API).
      */
-    public fun calculateRoute(callback: (Navigator) -> Unit) {
-        val placeId = user!!.getCommuterDestinationId();
+    public fun calculateRoute(onSuccess: (Navigator) -> Unit, onFailure: (Navigator) -> Unit) {
         if (mNavigator == null) return;
-        else if (placeId == ""){
-            mNavigator!!.stopGuidance();
-            mNavigator!!.clearDestinations();
-            return;
-        }
+
+        stopNavigation()
+
+        val placeId = user!!.getCommuterDestinationId();
+        if (placeId == ""){
+            onFailure(mNavigator!!);
+            return
+        };
 
         val destination: Waypoint?
         try {
             destination = Waypoint.builder().setPlaceIdString(placeId).build()
         } catch (e: Waypoint.UnsupportedPlaceIdException) {
             displayMessage("Error starting navigation: Place ID is not supported.")
+            onFailure(mNavigator!!);
             return
         }
 
         // Create a future to await the result of the asynchronous navigator task.
         mNavigator?.setDestination(destination, mRoutingOptions) { routeDescription ->
-            when (routeDescription.routeStatus) {
-                Navigator.RouteStatus.OK -> {
-                    // Enable voice audio guidance (through the device speaker).
-                    val audioSettings = AudioGuidanceSettings.builder()
-                        .setGuidanceMode(
-                            AudioGuidanceSettings.GuidanceMode.VOICE_ALERTS_AND_GUIDANCE
-                        )
-                        .build()
-                    mNavigator?.setAudioGuidanceSettings(audioSettings)
+            if (routeDescription.routeStatus == Navigator.RouteStatus.OK) {
+                // Enable voice audio guidance (through the device speaker).
+                val audioSettings = AudioGuidanceSettings.builder()
+                    .setGuidanceMode(
+                        AudioGuidanceSettings.GuidanceMode.VOICE_ALERTS_AND_GUIDANCE
+                    )
+                    .build()
+                mNavigator?.setAudioGuidanceSettings(audioSettings)
 
-                    // Simulate vehicle progress along the route for demo/debug builds.
-                    if (BuildConfig.DEBUG) {
-                        mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
-                            SimulationOptions().speedMultiplier(5f)
-                        )
-                    }
-
-                    callback(mNavigator!!); // e.g., start guidance
+                // Simulate vehicle progress along the route for demo/debug builds.
+                if (BuildConfig.DEBUG) {
+                    mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
+                        SimulationOptions().speedMultiplier(5f)
+                    )
                 }
 
-                Navigator.RouteStatus.NO_ROUTE_FOUND -> displayMessage("Error starting navigation: No route found.")
-                Navigator.RouteStatus.NETWORK_ERROR -> displayMessage("Error starting navigation: Network error.")
-                Navigator.RouteStatus.ROUTE_CANCELED -> displayMessage("Error starting navigation: Route canceled.")
-                Navigator.RouteStatus.ROUTING_TIMEOUT -> displayMessage("Error starting navigation: Routing timed out.")
-                else -> displayMessage("Error starting navigation: ${routeDescription.routeStatus}")
+                onSuccess(mNavigator!!); // e.g., start guidance
+            } else {
+                when (routeDescription.routeStatus) {
+                    Navigator.RouteStatus.NO_ROUTE_FOUND -> displayMessage("Error starting navigation: No route found.")
+                    Navigator.RouteStatus.NETWORK_ERROR -> displayMessage("Error starting navigation: Network error.")
+                    Navigator.RouteStatus.ROUTE_CANCELED -> displayMessage("Error starting navigation: Route canceled.")
+                    Navigator.RouteStatus.ROUTING_TIMEOUT -> displayMessage("Error starting navigation: Routing timed out.")
+                    else -> displayMessage("Error starting navigation: ${routeDescription.routeStatus}")
+                }
+                onFailure(mNavigator!!);
             }
         }
+    }
+
+    /**
+     * Stops navigation and clears destinations.
+     * */
+    public fun stopNavigation(){
+        if (mNavigator == null) return;
+        mNavigator!!.stopGuidance()
+        mNavigator!!.clearDestinations()
     }
 
     /**
