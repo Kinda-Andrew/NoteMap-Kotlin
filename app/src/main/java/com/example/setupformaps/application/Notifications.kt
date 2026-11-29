@@ -41,6 +41,10 @@ class Notifications (private val CHANNEL_ID: String, private val CHANNEL_NAME: S
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     fun sendNotification(title: String, message: String, context: Context) {
 
+        /**
+         * this opens the app when the user clicks on a notification, in the likely event the phone is off or
+         * the user is in a different app.
+         */
         val intent = Intent(context, NavigationActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }

@@ -15,8 +15,12 @@ import com.google.android.libraries.places.api.model.Place
 
 class ButtonClickManager {
 
-    private var noteEntered = false
-    private var destinationEntered = false
+    /**
+     * set these values to false, to enforce the correct order
+     * for debugging, ive set them to true
+     */
+    private var noteEntered = true
+    private var destinationEntered = true
 
     fun setNoteEntered(boolean: Boolean){noteEntered = boolean}
     fun getNoteEntered(): Boolean {return noteEntered}

@@ -57,6 +57,9 @@ class NavigationActivity : AppCompatActivity() {
     private var activeRoutePoints: List<LatLng> = emptyList()
   //  private var isCurrentlyDeviated = false
 
+    val suppressNotification = 2
+    private var isInitialRoute = true
+
     /**
      * callback that is triggered whenever the user's route changes, most likely because
      * of route deviation (but also something like road closures)
@@ -64,16 +67,22 @@ class NavigationActivity : AppCompatActivity() {
     @SuppressLint("MissingPermission")
     private val routeChangedListener = Navigator.RouteChangedListener {
 
-        //changes current route segment, as the route itseld has changed
-     //   activeRoutePoints = mNavigator?.currentRouteSegment?.latLngs ?: emptyList()
+        //suppresses notification if navigation isn't running yet
+        if (!mNavigator?.isGuidanceRunning!! || mNavigator?.routeSegments.isNullOrEmpty()) {
+            return@RouteChangedListener
+        }
+        //suppresses notification when route is first generated
+        else if (isInitialRoute) {
+            isInitialRoute = false
+            return@RouteChangedListener
+        }
+        //notify user of route deviation
+        else{
+            Log.i("NavActivity", "route deviation detected. route changed listener")
+            val context = applicationContext;
+            notificationManager.sendNotification("NoteMap","You've deviated from your route. Need a reminder of where you were going?",context )
 
-
-    //    isCurrentlyDeviated = false
-        //throw deviation notification here?
-
-        Log.i("NavActivity", "route deviation detected. route changed listener")
-        val context = applicationContext;
-        notificationManager.sendNotification("navigation","notification",context )
+        }
     }
 
     private val locationCallback = object : LocationCallback() {
@@ -118,7 +127,8 @@ class NavigationActivity : AppCompatActivity() {
         setContentView(R.layout.activity_navigation)
 
         //set destinationId. Defaults to computer history museum for now
-        destinationId = intent.getStringExtra("destinationId")?: "ChIJm7NJkla3j4AR8vR-HWRxgOo";
+     //   destinationId = intent.getStringExtra("destinationId")?: "ChIJm7NJkla3j4AR8vR-HWRxgOo";
+        destinationId = "ChIJm7NJkla3j4AR8vR-HWRxgOo";
 
         // Initialize the Navigation SDK.
         initializeNavigationSdk()
@@ -258,12 +268,14 @@ class NavigationActivity : AppCompatActivity() {
                     actionBar?.hide()
 
                     // Enable voice audio guidance (through the device speaker).
+                    /*
                     val audioSettings = AudioGuidanceSettings.builder()
                         .setGuidanceMode(
                             AudioGuidanceSettings.GuidanceMode.VOICE_ALERTS_AND_GUIDANCE
                         )
                         .build()
                     mNavigator?.setAudioGuidanceSettings(audioSettings)
+                    */
 
                     // Simulate vehicle progress along the route for demo/debug builds.
 
@@ -286,11 +298,11 @@ class NavigationActivity : AppCompatActivity() {
                         startLocationTracking()
                     }
                     catch (e : SecurityException){
-                        //do something, shouldnt have happened at this point
+                        //do something, shouldnt have location permissions denied at this point
                         //but i guess its mandatory.
                     }
 
-                    /*
+/*
                     mNavigator?.simulator?.setUserLocation(LatLng(
                         37.421, -122.076
                     ))
