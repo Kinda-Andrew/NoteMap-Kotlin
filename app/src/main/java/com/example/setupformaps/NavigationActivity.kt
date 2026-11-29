@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat.requestLocationUpdates
+import com.example.setupformaps.application.Notifications
 import com.google.android.datatransport.BuildConfig
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -49,29 +50,42 @@ class NavigationActivity : AppCompatActivity() {
 
     private var destinationId: String = ""
 
+    private lateinit var notificationManager : Notifications
 
     // Location & Deviation tracking state
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var activeRoutePoints: List<LatLng> = emptyList()
-    private var isCurrentlyDeviated = false
+  //  private var isCurrentlyDeviated = false
 
+    /**
+     * callback that is triggered whenever the user's route changes, most likely because
+     * of route deviation (but also something like road closures)
+     */
+    @SuppressLint("MissingPermission")
     private val routeChangedListener = Navigator.RouteChangedListener {
-        activeRoutePoints = mNavigator?.currentRouteSegment?.latLngs ?: emptyList()
-        isCurrentlyDeviated = false
+
+        //changes current route segment, as the route itseld has changed
+     //   activeRoutePoints = mNavigator?.currentRouteSegment?.latLngs ?: emptyList()
+
+
+    //    isCurrentlyDeviated = false
         //throw deviation notification here?
 
         Log.i("NavActivity", "route deviation detected. route changed listener")
-
+        val context = applicationContext;
+        notificationManager.sendNotification("navigation","notification",context )
     }
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
-
-
-            mNavigator?.simulator?.setUserLocation(LatLng(
-                37.44, -122.08
-            ))
-
+            /**
+             * this was deviation detection, which is now just done
+             * by routeChanged callback
+             * i think this is the right spot for idle checking
+             * but maybe idle checking already works, and this just stays empty?
+             * this is how to get user location as far as i can tell.
+             */
+            /*
             val location = result.lastLocation ?: return
             if (activeRoutePoints.isEmpty()) return
 
@@ -86,12 +100,16 @@ class NavigationActivity : AppCompatActivity() {
                 15.0  // 15-meter tolerance
             )
 
-            if (!isOnRoute && !isCurrentlyDeviated) {
-                isCurrentlyDeviated = true
-                sendDeviationNotification()
-            } else if (isOnRoute && isCurrentlyDeviated) {
-                isCurrentlyDeviated = false
-            }
+        */
+
+
+
+       //     if (!isOnRoute && !isCurrentlyDeviated) {
+      //          isCurrentlyDeviated = true
+      //          sendDeviationNotification()
+      //      } else if (isOnRoute && isCurrentlyDeviated) {
+      //          isCurrentlyDeviated = false
+     //       }
         }
     }
 
@@ -107,6 +125,8 @@ class NavigationActivity : AppCompatActivity() {
 
         //initialize tracker for route deviation
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
+        notificationManager = Notifications("Navigation_Channel","Navigation")
 
 
     }
@@ -229,8 +249,8 @@ class NavigationActivity : AppCompatActivity() {
         }
 
         // Create a future to await the result of the asynchronous navigator task.
-        mNavigator?.setDestination(destination, travelMode) @androidx.annotation.RequiresPermission(
-            allOf = [android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION]
+        mNavigator?.setDestination(destination, travelMode) @RequiresPermission(
+            allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]
         ) { routeDescription ->
             when (routeDescription.routeStatus) {
                 Navigator.RouteStatus.OK -> {
@@ -246,21 +266,22 @@ class NavigationActivity : AppCompatActivity() {
                     mNavigator?.setAudioGuidanceSettings(audioSettings)
 
                     // Simulate vehicle progress along the route for demo/debug builds.
-        //            if (BuildConfig.DEBUG) {
-                   //     mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
-                 //           SimulationOptions().speedMultiplier(5f)
-                     //   )
-               //     }
 
-                //    mNavigator?.simulator?.setUserLocation(LatLng(
-               //         37.421806, -122.076620
-              //      ))
+                        mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
+                            SimulationOptions().speedMultiplier(20f)
+                        )
+
+
+                    /*
+                    mNavigator?.simulator?.setUserLocation(LatLng(
+                      37.421806, -122.076620
+                    ))
+                    */
+
 
                     // Start turn-by-turn guidance along the current route.
                     mNavigator!!.startGuidance()
-               //     requestLocationUpdates()
 
-                    isCurrentlyDeviated = false
                     try {
                         startLocationTracking()
                     }
@@ -268,10 +289,15 @@ class NavigationActivity : AppCompatActivity() {
                         //do something, shouldnt have happened at this point
                         //but i guess its mandatory.
                     }
-                    mNavigator?.simulator?.setUserLocation(LatLng(
-                        37.421806, -122.076620
-                    ))
 
+                    /*
+                    mNavigator?.simulator?.setUserLocation(LatLng(
+                        37.421, -122.076
+                    ))
+                    mNavigator?.simulator?.setUserLocation(LatLng(
+                        37.44, -122.079
+                    ))
+*/
                 }
 
                 Navigator.RouteStatus.NO_ROUTE_FOUND -> displayMessage("Error starting navigation: No route found.")
@@ -302,7 +328,7 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     private fun sendDeviationNotification() {
-        Log.i("NavActivity", "route deviation detected")
+        Log.i("NavActivity", "route deviation detected, send deviation notfication")
     }
 
     /** Handles the result of the request for location permissions.  */
