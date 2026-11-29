@@ -2,23 +2,16 @@ package com.example.setupformaps
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat.requestLocationUpdates
 import com.example.setupformaps.application.Notifications
-import com.google.android.datatransport.BuildConfig
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -27,14 +20,13 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.libraries.navigation.AudioGuidanceSettings
+import com.google.android.libraries.navigation.ArrivalEvent
 import com.google.android.libraries.navigation.NavigationApi
 import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
-import com.google.maps.android.PolyUtil
 
 
 /**
@@ -55,10 +47,9 @@ class NavigationActivity : AppCompatActivity() {
     // Location & Deviation tracking state
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var activeRoutePoints: List<LatLng> = emptyList()
-  //  private var isCurrentlyDeviated = false
 
-    val suppressNotification = 2
     private var isInitialRoute = true
+
 
     /**
      * callback that is triggered whenever the user's route changes, most likely because
@@ -94,31 +85,23 @@ class NavigationActivity : AppCompatActivity() {
              * but maybe idle checking already works, and this just stays empty?
              * this is how to get user location as far as i can tell.
              */
-            /*
-            val location = result.lastLocation ?: return
-            if (activeRoutePoints.isEmpty()) return
-
-            // Filter out noisy GPS readings less accurate than 15m
-            if (location.hasAccuracy() && location.accuracy > 15f) return
-
-            val userLatLng = LatLng(location.latitude, location.longitude)
-            val isOnRoute = PolyUtil.isLocationOnPath(
-                userLatLng,
-                activeRoutePoints,
-                true, // geodesic
-                15.0  // 15-meter tolerance
-            )
-
-        */
 
 
+        }
+    }
 
-       //     if (!isOnRoute && !isCurrentlyDeviated) {
-      //          isCurrentlyDeviated = true
-      //          sendDeviationNotification()
-      //      } else if (isOnRoute && isCurrentlyDeviated) {
-      //          isCurrentlyDeviated = false
-     //       }
+    private val arrivalListener = object : Navigator.ArrivalListener {
+        @SuppressLint("MissingPermission")
+        override fun onArrival(event: ArrivalEvent) {
+
+            if (event.isFinalDestination) {
+                val context = applicationContext;
+                notificationManager.sendNotification("NoteMap","You've reached the end of your route. Ready to end your session?",context )
+
+                // remove listener, so arrival only fires once if the user clicks on
+                //the notification
+                mNavigator?.removeArrivalListener(this)
+            }
         }
     }
 
@@ -144,12 +127,10 @@ class NavigationActivity : AppCompatActivity() {
     override fun onDestroy() {
         stopLocationTracking()
         mNavigator?.removeRouteChangedListener(routeChangedListener)
+        mNavigator?.removeArrivalListener(arrivalListener)
         mNavigator?.stopGuidance()
         super.onDestroy()
-        //restart app here? the user isnt really expected to do anything else
-        //after finished navigation.
-        //UNLESS this gets destroyed while app is closed/phone is off.
-        //then i dont know what to do.
+        //dont restart app here, should be done elsewhere, ie on a end route button
     }
 
 
@@ -212,6 +193,7 @@ class NavigationActivity : AppCompatActivity() {
                     mRoutingOptions?.travelMode(RoutingOptions.TravelMode.WALKING)
 
                     mNavigator?.addRouteChangedListener(routeChangedListener)
+                    mNavigator?.addArrivalListener(arrivalListener)
 
                     // Navigate to a place, specified by Place ID.
                     navigateToPlace(destinationId, mRoutingOptions)
@@ -337,10 +319,6 @@ class NavigationActivity : AppCompatActivity() {
 
     private fun stopLocationTracking() {
         fusedLocationClient.removeLocationUpdates(locationCallback)
-    }
-
-    private fun sendDeviationNotification() {
-        Log.i("NavActivity", "route deviation detected, send deviation notfication")
     }
 
     /** Handles the result of the request for location permissions.  */
