@@ -2,11 +2,16 @@ package com.example.setupformaps
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Looper
 import android.util.Log
+import android.widget.Button
+import android.widget.CompoundButton
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -120,6 +125,12 @@ class NavigationActivity : AppCompatActivity() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         notificationManager = Notifications("Navigation_Channel","Navigation")
+
+        val cancelRouteButton: Button = findViewById(R.id.cancel_button_id)
+        setupCancelRouteButton(cancelRouteButton)
+        val sendNoteButton: Button = findViewById(R.id.note_button_id)
+        setupNoteButton((sendNoteButton))
+
 
 
     }
@@ -355,6 +366,33 @@ class NavigationActivity : AppCompatActivity() {
     private fun displayMessage(errorMessage: String) {
         Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
         Log.d(TAG, errorMessage)
+    }
+
+    fun setupNoteButton(sendNoteButton: Button) {
+        sendNoteButton.setOnClickListener {
+            val intent = Intent(this, NoteWriteActivity::class.java)
+            startActivity(intent)
+        }
+    }
+
+    fun setupCancelRouteButton(cancelRouteButton: Button){
+        cancelRouteButton.setOnClickListener {
+            //are you sure popup?
+            //then destroy everything
+            //this is where we stop tracking users location!!
+            stopLocationTracking()
+            mNavigator?.removeRouteChangedListener(routeChangedListener)
+            mNavigator?.removeArrivalListener(arrivalListener)
+            mNavigator?.stopGuidance()
+
+            val context = applicationContext
+            val packageManager = context.packageManager
+            val intent = packageManager.getLaunchIntentForPackage(context.packageName)
+            val componentName = intent?.component
+            val mainIntent = Intent.makeRestartActivityTask(componentName)
+            context.startActivity(mainIntent)
+            Runtime.getRuntime().exit(0)
+        }
     }
 
     companion object {
