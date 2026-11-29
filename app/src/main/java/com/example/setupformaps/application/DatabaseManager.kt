@@ -31,6 +31,11 @@ import com.google.firebase.database.ValueEventListener
  *  - `route` is calculated and written by the commuter and read by the caretaker
  *  - `lastLocation` is set by the commuter and read by the caretaker
  *
+ * @param code The commuter's pairing code. This is used as a key in the database.
+ * @param onNoteChanged The function to be called when the `note` field in the database changes
+ * @param onDestinationChanged The function to be called when the `destination` field in the database changes
+ * @param onRouteChanged The function to be called when the `route` field in the database changes
+ * @param onLastLocationChanged The function to be called when the `lastLocation` field in the database changes
  * */
 class DatabaseManager(
     code : String,
@@ -60,7 +65,7 @@ class DatabaseManager(
                 override fun onCancelled(e: DatabaseError) {}
             }
 
-            noteField.addValueEventListener(noteListener!!);
+            noteField.addValueEventListener(noteListener!!); //register listener on `note` field
         }
 
         destinationListener?.let { destinationField.removeEventListener(it) }

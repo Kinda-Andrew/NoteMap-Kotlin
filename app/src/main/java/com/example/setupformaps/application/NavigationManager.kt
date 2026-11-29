@@ -18,11 +18,10 @@ import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
-import com.google.android.libraries.places.api.model.kotlin.place
 
 class NavigationManager {
     private var mNavigator: Navigator? = null
-    private var mNavFragment: NavigationFragment? = null
+    private var mNavFragment: NavigationFragment? = null // <- this is a lifecycle issue because it belongs to the activity. I'm not sure about the Navigator itself though
     private var mRoutingOptions: RoutingOptions? = null
 
     /**

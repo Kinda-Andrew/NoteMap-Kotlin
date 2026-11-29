@@ -13,7 +13,7 @@ class Caretaker(private val code: String) : User() {
         this::onNoteChanged,
         this::onDestinationChanged,
         this::onRouteChanged,
-        this:: onLastLocationChanged
+        this::onLastLocationChanged
     );
 
     override fun getCommuterNote(): String { return note; }

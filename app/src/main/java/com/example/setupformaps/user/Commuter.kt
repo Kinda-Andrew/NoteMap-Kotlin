@@ -116,9 +116,7 @@ class Commuter() : User() {
         this.isRunning = false;
         navigator.stopNavigation()
 
-        val id = destinationId ?: "";
-
-        this.destinationId = id
+        this.destinationId = destinationId ?: ""; //`null` becomes empty string
         navigator.calculateRoute(this::onRouteStart, this::onRouteEnd);
     }
 
