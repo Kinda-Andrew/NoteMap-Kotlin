@@ -185,8 +185,15 @@ class NavigationActivity : AppCompatActivity() {
                     mNavFragment?.getMapAsync { googleMap ->
                         googleMap.followMyLocation(
                             CameraPerspective.TILTED
+
                         )
+                        //removes compass ui button from google maps
+                        googleMap.uiSettings.isCompassEnabled = false
                     }
+
+                    //remove report button from navigation sdk
+                    mNavFragment?.setReportIncidentButtonEnabled(false)
+
 
                     // Set the travel mode (DRIVING, WALKING, CYCLING, or TWO_WHEELER).
                     mRoutingOptions = RoutingOptions()
@@ -194,6 +201,7 @@ class NavigationActivity : AppCompatActivity() {
 
                     mNavigator?.addRouteChangedListener(routeChangedListener)
                     mNavigator?.addArrivalListener(arrivalListener)
+
 
                     // Navigate to a place, specified by Place ID.
                     navigateToPlace(destinationId, mRoutingOptions)

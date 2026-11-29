@@ -12,4 +12,6 @@
     <string name="send_to_navigation">click to go to navigation</string>
     <string name="send_to_place">click to go to place</string>
     <string name="send_to_note">send to note</string>
+    <string name="cancel_button">Cancel Route</string>
+    <string name="Read_Note">Read Note</string>
 </resources>
