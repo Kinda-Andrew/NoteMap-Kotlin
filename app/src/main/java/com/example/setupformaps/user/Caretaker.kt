@@ -8,17 +8,19 @@ class Caretaker(private val code: String) : User() {
     private var destinationId : String = "";
     private var route : List<LatLng>? = null;
     private var lastLocation : LatLng? = null;
-    private val database = DatabaseManager(
-        code,
-        this::onNoteChanged,
-        this::onDestinationChanged,
-        this::onRouteChanged,
-        this::onLastLocationChanged
-    );
+    init { //sets up the DatabaseManager
+        DatabaseManager.initialize(
+            code,
+            this::onNoteChanged,
+            this::onDestinationChanged,
+            this::onRouteChanged,
+            this::onLastLocationChanged
+        )
+    }
 
     override fun getCommuterNote(): String { return note; }
     override fun setCommuterNote(note: String) {
-        database.setNote(note); // update database
+        DatabaseManager.setNote(note); // update database
     }
     private fun onNoteChanged(note: String?){ // update local `note` only when database is updated
         if (note != null) this.note = note;
@@ -43,7 +45,7 @@ class Caretaker(private val code: String) : User() {
     }
 
     override fun setCommuterDestinationId(destinationId: String) {
-        database.setDestination(destinationId); //update database
+        DatabaseManager.setDestination(destinationId); //update database
     }
 
     override fun getCommuterDestinationId(): String {

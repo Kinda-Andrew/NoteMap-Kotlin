@@ -32,14 +32,17 @@ class Commuter() : User() {
     private var route : RouteSegment? = null;
 
     private var client =  LocationServices.getFusedLocationProviderClient(CONTEXT);
-    private val database = DatabaseManager(
-        shareableCode,
-        this::onNoteChanged,
-        this::onDestinationChanged,
-        null, // The caretaker is not able to change the route. They can do it indirectly by changing `destination` instead.
-        null // The caretaker also cannot change `lastLocation`
-    );
     public val navigator = NavigationManager();
+
+    init { //sets up the DatabaseManager
+        DatabaseManager.initialize(
+            shareableCode,
+            this::onNoteChanged,
+            this::onDestinationChanged,
+            null, // The caretaker is not able to change the route. They can do it indirectly by changing `destination` instead.
+            null // The caretaker also cannot change `lastLocation`
+        )
+    }
 
 
     /**
@@ -55,7 +58,7 @@ class Commuter() : User() {
      * @param note The new note
      * */
     override fun setCommuterNote(note: String) {
-        database.setNote(note); // update database
+        DatabaseManager.setNote(note); // update database
     }
 
     /**
@@ -84,7 +87,7 @@ class Commuter() : User() {
 
     private fun setRoute(route: RouteSegment?){
         this.route = route; //route can only be set by the commuter so we are doing this immediately
-        database.setRoute(route);
+        DatabaseManager.setRoute(route);
     }
 
 
@@ -94,7 +97,7 @@ class Commuter() : User() {
      * @param destinationId The Google Maps placeID of the destination
      * */
     override fun setCommuterDestinationId(destinationId: String) {
-        database.setDestination(destinationId);
+        DatabaseManager.setDestination(destinationId);
     }
 
     /**
@@ -185,7 +188,7 @@ class Commuter() : User() {
 
         this.isRunning = false; //kills the thread
         this.route = null;
-        database.setRoute(null);
+        DatabaseManager.setRoute(null);
     }
 
     /**
@@ -248,7 +251,7 @@ class Commuter() : User() {
                 locationSnapshots.add(location)
             }
 
-            database.setLastLocation(lastLocation);
+            DatabaseManager.setLastLocation(lastLocation);
         }
     }
 
