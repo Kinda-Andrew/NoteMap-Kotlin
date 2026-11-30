@@ -61,6 +61,8 @@ class NavigationActivity : AppCompatActivity() {
     private var anchorLocation: Location? = null
     private var hasSentIdleNotification = false
 
+    private var userArrived = false
+
 
     /**
      * callback that is triggered whenever the user's route changes, most likely because
@@ -96,7 +98,7 @@ class NavigationActivity : AppCompatActivity() {
             val currentTime = System.currentTimeMillis()
             var repeatIdleNotification = (currentTime-lastNotificationTimeMs)> Constants.IDLE_TIMEOUT_MS
 
-            if (isUserIdle(current)) {
+            if (isUserIdle(current) && !userArrived) {
                 if (!hasSentIdleNotification || repeatIdleNotification){
                     notificationManager.sendNotification(
                         "NoteMap",
@@ -140,6 +142,9 @@ class NavigationActivity : AppCompatActivity() {
                 // remove listener, so arrival only fires once if the user clicks on
                 //the notification
                 mNavigator?.removeArrivalListener(this)
+
+                //disable idle notifications
+                userArrived = true
             }
         }
     }
@@ -346,7 +351,7 @@ class NavigationActivity : AppCompatActivity() {
                     // Simulate vehicle progress along the route for demo/debug builds.
 
                         mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
-                            SimulationOptions().speedMultiplier(1f)
+                            SimulationOptions().speedMultiplier(20f)
                         )
 
 
