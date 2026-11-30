@@ -18,6 +18,10 @@ object Constants {
     //idle user constants
     //in milliseconds, so 1000 = 1s, 60000 = 1min
     const val IDLE_TIMEOUT_MS = 5000
+
+    //in meters
     const val IDLE_RADIUS_M = 15
+
+
 
 }

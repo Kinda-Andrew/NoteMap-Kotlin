@@ -143,9 +143,14 @@ class NavigationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_navigation)
 
+
         //set destinationId. Defaults to computer history museum for now
      //   destinationId = intent.getStringExtra("destinationId")?: "ChIJm7NJkla3j4AR8vR-HWRxgOo";
         destinationId = "ChIJm7NJkla3j4AR8vR-HWRxgOo";
+
+        intent?.getStringExtra("PLACE_ID")?.let {
+            destinationId = it
+        }
 
         // Initialize the Navigation SDK.
         initializeNavigationSdk()
@@ -163,6 +168,19 @@ class NavigationActivity : AppCompatActivity() {
 
 
 
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+
+        val newPlaceId = intent.getStringExtra("PLACE_ID")
+        if (!newPlaceId.isNullOrEmpty()) {
+            destinationId = newPlaceId
+            if (mNavigator != null) {
+                navigateToPlace(destinationId, mRoutingOptions)
+            }
+        }
     }
 
     override fun onDestroy() {
