@@ -34,7 +34,6 @@ class NoteWriteActivity : AppCompatActivity() {
 
         val saveNote: Button = findViewById(R.id.saveNote)
         saveNote.setOnClickListener {
-            Log.i("Main Activity", "destroy note")
 
             user!!.setCommuterNote(noteInput.getText().toString());
             setResult(RESULT_OK)
