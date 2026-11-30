@@ -13,4 +13,6 @@
     <string name="send_to_note">send to note</string>
     <string name="cancel_button">Cancel Route</string>
     <string name="Read_Note">Read Note</string>
+    <string name="saveStorageNote">Use Saved Note</string>
+    <string name="noSavedNoteMsg">No Saved Note</string>
 </resources>
