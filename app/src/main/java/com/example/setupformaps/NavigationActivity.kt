@@ -16,6 +16,7 @@ import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.example.setupformaps.application.Constants
 import com.example.setupformaps.application.Notifications
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -76,7 +77,8 @@ class NavigationActivity : AppCompatActivity() {
         else{
             Log.i("NavActivity", "route deviation detected. route changed listener")
             val context = applicationContext;
-            notificationManager.sendNotification("NoteMap","You've deviated from your route. Need a reminder of where you were going?",context )
+            notificationManager.sendNotification("NoteMap","You've deviated from your route. Need a reminder of where you were going?"
+                ,context, Constants.NOTIFICATION_DEVIATION_ID )
 
         }
     }
@@ -100,8 +102,9 @@ class NavigationActivity : AppCompatActivity() {
         override fun onArrival(event: ArrivalEvent) {
 
             if (event.isFinalDestination) {
-                val context = applicationContext;
-                notificationManager.sendNotification("NoteMap","You've reached the end of your route. Ready to end your session?",context )
+                val context = applicationContext
+                notificationManager.sendNotification(Constants.NOTIFICATION_TITLE,"You've reached the end of your route. Ready to end your session?"
+                    ,context, Constants.NOTIFICATION_ARRIVAL_ID )
 
                 // remove listener, so arrival only fires once if the user clicks on
                 //the notification
@@ -124,7 +127,8 @@ class NavigationActivity : AppCompatActivity() {
         //initialize tracker for route deviation
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
-        notificationManager = Notifications("Navigation_Channel","Navigation")
+        var context = applicationContext
+        notificationManager = Notifications(context)
 
         val cancelRouteButton: Button = findViewById(R.id.cancel_button_id)
         setupCancelRouteButton(cancelRouteButton)

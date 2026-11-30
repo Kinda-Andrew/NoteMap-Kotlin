@@ -26,7 +26,6 @@ import com.google.android.libraries.places.api.model.Place
 var user : User? = null;
 var buttonClickManager : ButtonClickManager? = null;
 
-lateinit var CONTEXT : Context;
 
 /**
  * Main Activity that opens on launch of the app.
@@ -47,9 +46,10 @@ class HomePageActivity : AppCompatActivity() {
          */
         if (user == null) user = Commuter(this);
         if (buttonClickManager == null) buttonClickManager = ButtonClickManager();
-        CONTEXT = applicationContext;
 
-        Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this)
+        var context = applicationContext;
+
+        Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this,context)
 
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->

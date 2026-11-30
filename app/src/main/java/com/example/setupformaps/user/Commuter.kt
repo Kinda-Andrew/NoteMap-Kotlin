@@ -115,6 +115,7 @@ class Commuter(context: Context) : User() {
      * */
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun runUpdateLoop(){
+       /*
         val idleNotifications = Notifications("idle", "idle");
         var idleNotificationTimestamp = System.currentTimeMillis();
         val deviationNotifications = Notifications("deviation", "deviation");
@@ -151,6 +152,8 @@ class Commuter(context: Context) : User() {
 
             Thread.sleep(UPDATE_FREQUENCY);
         }
+        */
+
     }
 
     /**
