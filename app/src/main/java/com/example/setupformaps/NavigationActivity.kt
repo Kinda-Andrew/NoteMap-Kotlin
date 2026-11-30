@@ -61,6 +61,7 @@ class NavigationActivity : AppCompatActivity() {
     private var anchorLocation: Location? = null
     private var hasSentIdleNotification = false
 
+
     /**
      * callback that is triggered whenever the user's route changes, most likely because
      * of route deviation (but also something like road closures)
@@ -92,11 +93,11 @@ class NavigationActivity : AppCompatActivity() {
         override fun onLocationResult(result: LocationResult) {
 
             val current = result.lastLocation ?: return
-
-            val timeSinceLastNotification = current.time - (anchorLocation?.time?:0)
+            val currentTime = System.currentTimeMillis()
+            var repeatIdleNotification = (currentTime-lastNotificationTimeMs)> Constants.IDLE_TIMEOUT_MS
 
             if (isUserIdle(current)) {
-                if (!hasSentIdleNotification || timeSinceLastNotification > Constants.IDLE_TIMEOUT_MS){
+                if (!hasSentIdleNotification || repeatIdleNotification){
                     notificationManager.sendNotification(
                         "NoteMap",
                         "You haven't made much progress. Need a reminder of where you were going?",
@@ -104,6 +105,7 @@ class NavigationActivity : AppCompatActivity() {
                         Constants.NOTIFICATION_IDLE_ID
                     )
                     hasSentIdleNotification = true
+                    lastNotificationTimeMs = System.currentTimeMillis()
                 }
             } else {
                 hasSentIdleNotification = false
@@ -122,7 +124,7 @@ class NavigationActivity : AppCompatActivity() {
         }
 
         // User has stayed within IDLE_RADIUS of anchor; check how long
-        val idleDurationMs = current.time - anchor.time
+        val idleDurationMs = System.currentTimeMillis() - anchor.time
         return idleDurationMs >= Constants.IDLE_TIMEOUT_MS
     }
 
@@ -146,6 +148,9 @@ class NavigationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_navigation)
 
+        //set the timer for idle notifications, incase of
+        //revisitng the activity from a notification
+        lastNotificationTimeMs = System.currentTimeMillis()
 
         //set destinationId. Defaults to computer history museum for now
      //   destinationId = intent.getStringExtra("destinationId")?: "ChIJm7NJkla3j4AR8vR-HWRxgOo";
@@ -176,6 +181,10 @@ class NavigationActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+
+        //set the timer for idle notifications, in case of
+        //revisitng the activity from a notification
+        lastNotificationTimeMs = System.currentTimeMillis()
 
         val newPlaceId = intent.getStringExtra("PLACE_ID")
         if (!newPlaceId.isNullOrEmpty()) {
@@ -453,6 +462,8 @@ class NavigationActivity : AppCompatActivity() {
 
     companion object {
         private val TAG: String = NavigationActivity::class.java.getSimpleName()
+
+        private var lastNotificationTimeMs: Long = 0
 
         // Set fields for requesting location permission.
         private const val PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 1
