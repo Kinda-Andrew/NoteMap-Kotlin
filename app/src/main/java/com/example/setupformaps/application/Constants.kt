@@ -14,4 +14,10 @@ object Constants {
         const val NOTIFICATION_DEVIATION_ID = 2
         const val NOTIFICATION_ARRIVAL_ID = 3
 
+
+    //idle user constants
+    //in milliseconds, so 1000 = 1s, 60000 = 1min
+    const val IDLE_TIMEOUT_MS = 5000
+    const val IDLE_RADIUS_M = 15
+
 }

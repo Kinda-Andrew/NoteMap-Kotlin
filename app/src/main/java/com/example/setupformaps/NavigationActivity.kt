@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Bundle
 import android.os.Looper
 import android.util.Log
@@ -33,6 +34,7 @@ import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
+import kotlin.compareTo
 
 
 /**
@@ -56,6 +58,8 @@ class NavigationActivity : AppCompatActivity() {
 
     private var isInitialRoute = true
 
+    private var anchorLocation: Location? = null
+    private var hasSentIdleNotification = false
 
     /**
      * callback that is triggered whenever the user's route changes, most likely because
@@ -85,16 +89,38 @@ class NavigationActivity : AppCompatActivity() {
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
-            /**
-             * this was deviation detection, which is now just done
-             * by routeChanged callback
-             * i think this is the right spot for idle checking
-             * but maybe idle checking already works, and this just stays empty?
-             * this is how to get user location as far as i can tell.
-             */
 
+            val current = result.lastLocation ?: return
 
+            if (isUserIdle(current)) {
+                if (!hasSentIdleNotification) {
+                    notificationManager.sendNotification(
+                        "NoteMap",
+                        "You haven't made much progress. Need a reminder of where you were going?",
+                        applicationContext,
+                        Constants.NOTIFICATION_IDLE_ID
+                    )
+                    hasSentIdleNotification = true
+                }
+            } else {
+                hasSentIdleNotification = false
+            }
         }
+
+
+    }
+
+    fun isUserIdle(current: Location): Boolean {
+        val anchor = anchorLocation
+        // First fix, or user moved outside IDLE_RADIUS -> set a new anchor
+        if (anchor == null || anchor.distanceTo(current) > Constants.IDLE_RADIUS_M) {
+            anchorLocation = current
+            return false
+        }
+
+        // User has stayed within IDLE_RADIUS of anchor; check how long
+        val idleDurationMs = current.time - anchor.time
+        return idleDurationMs >= Constants.IDLE_TIMEOUT_MS
     }
 
     private val arrivalListener = object : Navigator.ArrivalListener {
@@ -285,7 +311,7 @@ class NavigationActivity : AppCompatActivity() {
                     // Simulate vehicle progress along the route for demo/debug builds.
 
                         mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
-                            SimulationOptions().speedMultiplier(20f)
+                            SimulationOptions().speedMultiplier(1f)
                         )
 
 

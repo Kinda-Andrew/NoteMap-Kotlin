@@ -165,43 +165,18 @@ class Commuter(context: Context) : User() {
      *
      * @return true if the user is idle, false otherwise
      * */
-    private fun isUserIdle() : Boolean{ //can be made public if needed elsewhere
-        if (lastLocation == null) return false;
-        val reference = lastLocation!!;
-        var coordinates : Array<Coordinate?>;
-        synchronized(locationSnapshots){
-            coordinates = Array<Coordinate?>(locationSnapshots.size) { null }
-            for ((i, location) in locationSnapshots.withIndex()) {
-                coordinates[i] = CoordinateMath.toCoordinate(LatLng(location.latitude, location.longitude), reference); //convert to Cartesian coordinates
+        private fun isUserIdle() : Boolean{ //can be made public if needed elsewhere
+            if (lastLocation == null) return false;
+            val reference = lastLocation!!;
+            var coordinates : Array<Coordinate?>;
+            synchronized(locationSnapshots){
+                coordinates = Array<Coordinate?>(locationSnapshots.size) { null }
+                for ((i, location) in locationSnapshots.withIndex()) {
+                    coordinates[i] = CoordinateMath.toCoordinate(LatLng(location.latitude, location.longitude), reference); //convert to Cartesian coordinates
+                }
             }
+
+            return CoordinateMath.minBoundingCircleRadius(coordinates as Array<Coordinate>) <= IDLE_RADIUS;
         }
 
-        return CoordinateMath.minBoundingCircleRadius(coordinates as Array<Coordinate>) <= IDLE_RADIUS;
-    }
-
-    /**
-     * Calculates the user's distance from the route.
-     *
-     * The route is treated as a series of line segments, and the perpendicular distance of
-     * `lastLocation` from each line segment is calculated.
-     *
-     * @return Distance from route in meters
-     * */
-    private fun distanceFromRoute() : Double{
-        if (route == null || lastLocation == null) return Double.NaN; // `Double.NaN` fails any comparison
-        val points = route!!.getRoute();
-        val reference = lastLocation!!;
-
-        var min = Double.POSITIVE_INFINITY
-        var start = CoordinateMath.toCoordinate(points[0], reference);
-        for (i in 1 until points.size) {
-            val end = CoordinateMath.toCoordinate(points[i], reference);
-            val dist = CoordinateMath.lineSegmentDistanceFromOrigin(start, end) // `reference` (`lastLocation`) becomes origin in this coordinate system
-
-            if (dist < min) min = dist;
-            start = end;
-        }
-
-        return min;
-    }
-}
+ }
