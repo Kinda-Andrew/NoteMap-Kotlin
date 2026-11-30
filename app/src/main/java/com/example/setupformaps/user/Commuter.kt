@@ -192,6 +192,17 @@ class Commuter() : User() {
     }
 
     /**
+     * Called when the user leaves navigation manually. Stops guidance, kills the
+     * update loop and clears the route from the database.
+     */
+    public fun endRoute() {
+        isRunning = false
+        navigator.removeArrivalListener()
+        navigator.stopNavigation()
+        route = null
+        DatabaseManager.setRoute(null)
+    }
+    /**
      * The update loop does the following tasks every `UPDATE_FREQUENCY` milliseconds:
      *  - Remove all snapshots older than `IDLE_TIMEOUT` from `locationSnapshots`
      *  - Send user a notification every `IDLE_TIMEOUT` seconds if they are idle
@@ -201,9 +212,9 @@ class Commuter() : User() {
      * */
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun runUpdateLoop(){
-        val idleNotifications = Notifications("idle", "idle");
+        val idleNotifications = Notifications("idle", "idle", 2);
         var idleNotificationTimestamp = System.currentTimeMillis();
-        val deviationNotifications = Notifications("deviation", "deviation");
+        val deviationNotifications = Notifications("deviation", "deviation", 3);
         var deviationNotificationTimestamp = idleNotificationTimestamp;
         while (isRunning) {
             val time = System.currentTimeMillis();
@@ -220,9 +231,6 @@ class Commuter() : User() {
                 idleNotificationTimestamp = time; // notify every `IDLE_TIMEOUT` seconds
             }
 
-            try { //DEBUGGING
-                deviationNotifications.sendNotification("Distance", "${distanceFromRoute()}");
-            } catch (e: SecurityException) {}
 
             if (time - deviationNotificationTimestamp >= DEVIATION_NOTIFICATION_FREQUENCY*1000 && distanceFromRoute() > DEVIATION_DISTANCE){
                 try {

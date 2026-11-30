@@ -6,7 +6,8 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.setupformaps.application.Permissions
 import com.example.setupformaps.user.Commuter
-
+import android.widget.Button
+import androidx.activity.addCallback
 /**
  * An activity that displays a map and a navigation UI, guiding the user from their current location
  * to a single, given destination.
@@ -21,6 +22,10 @@ class NavigationActivity : AppCompatActivity() {
         } else {
             Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION, this)
         } //request permissions, then initialize in callback if granted
+
+        findViewById<Button>(R.id.nav_home_button).setOnClickListener { leaveNavigation() }
+
+        onBackPressedDispatcher.addCallback(this) { leaveNavigation() }
     }
 
     /** Handles the result of the request for location permissions.  */
@@ -39,7 +44,10 @@ class NavigationActivity : AppCompatActivity() {
             }
         }
     }
-
+    private fun leaveNavigation() {
+        (user!! as Commuter).endRoute()
+        finish()
+    }
     companion object {
         // Set fields for requesting location permission.
         private const val PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 1

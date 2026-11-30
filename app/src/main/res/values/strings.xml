@@ -12,4 +12,14 @@
     <string name="send_to_navigation">click to go to navigation</string>
     <string name="send_to_place">click to go to place</string>
     <string name="send_to_note">send to note</string>
+    <string name="stop_and_home">Stop Route &amp; return to homepage</string>
+    <string name="saved_note_label">Saved note:</string>
+    <string name="no_note_saved">No note saved yet.</string>
+    <string name="note_saved">Note saved</string>
+    <string name="arrived_title">You have arrived</string>
+    <string name="arrived_destination_label">Destination:</string>
+    <string name="arrived_note_label">Your note:</string>
+    <string name="no_destination_name">Unknown destination</string>
+    <string name="return_to_navigation">Return to navigation</string>
+    <string name="arrived_home">Back to Home</string>
 </resources>

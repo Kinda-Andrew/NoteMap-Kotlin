@@ -18,11 +18,15 @@ import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
+import android.content.Intent
+import com.example.setupformaps.ArrivalActivity
 
 class NavigationManager {
     private var mNavigator: Navigator? = null
     private var mNavFragment: NavigationFragment? = null // <- this is a lifecycle issue because it belongs to the activity. I'm not sure about the Navigator itself though
     private var mRoutingOptions: RoutingOptions? = null
+
+    private var arrivalListener: Navigator.ArrivalListener? = null
 
     /**
      * Starts the Navigation SDK and sets the camera to follow the device's location.
@@ -44,6 +48,7 @@ class NavigationManager {
                 public override fun onNavigatorReady(navigator: Navigator) {
                     displayMessage("Navigator ready.")
                     mNavigator = navigator
+                    registerArrivalListener(activity, navigator)
                     mNavFragment =
                         activity.supportFragmentManager.findFragmentById(R.id.navigation_fragment) as NavigationFragment?
 
@@ -169,5 +174,27 @@ class NavigationManager {
 
         //ChIJm7NJkla3j4AR8vR-HWRxgOo computer history museum
         //ChIJpUEO1irYhVQRuIGaYe40bQQ surrey central
+    }
+
+    /**
+     * Opens the arrival page when the destination is reached
+     * previously registered listeners are removed so only one is ever active.
+     */
+    private fun registerArrivalListener(activity: AppCompatActivity, navigator: Navigator) {
+        removeArrivalListener()
+        arrivalListener = Navigator.ArrivalListener { event ->
+            if (event.isFinalDestination) {
+                removeArrivalListener()
+                (user as Commuter).onRouteEnd(navigator) // stops guidance and the update loop, clears the route
+                activity.startActivity(Intent(activity, ArrivalActivity::class.java))
+                activity.finish()
+            }
+        }
+        navigator.addArrivalListener(arrivalListener!!)
+    }
+
+    public fun removeArrivalListener() {
+        arrivalListener?.let { mNavigator?.removeArrivalListener(it) }
+        arrivalListener = null
     }
 }
