@@ -88,12 +88,15 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     private val locationCallback = object : LocationCallback() {
+        @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
         override fun onLocationResult(result: LocationResult) {
 
             val current = result.lastLocation ?: return
 
+            val timeSinceLastNotification = current.time - (anchorLocation?.time?:0)
+
             if (isUserIdle(current)) {
-                if (!hasSentIdleNotification) {
+                if (!hasSentIdleNotification || timeSinceLastNotification > Constants.IDLE_TIMEOUT_MS){
                     notificationManager.sendNotification(
                         "NoteMap",
                         "You haven't made much progress. Need a reminder of where you were going?",
@@ -306,6 +309,11 @@ class NavigationActivity : AppCompatActivity() {
             displayMessage("Error starting navigation: Place ID is not supported.")
             return
         }
+
+        //reset navigator partially, in case of user clicking on
+        //a notification and resuming the activity
+        mNavigator?.stopGuidance()
+        mNavigator?.simulator?.unsetUserLocation()
 
         // Create a future to await the result of the asynchronous navigator task.
         mNavigator?.setDestination(destination, travelMode) @RequiresPermission(
