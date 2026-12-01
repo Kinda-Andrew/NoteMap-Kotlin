@@ -5,6 +5,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.setupformaps.APPLICATION
+import com.example.setupformaps.CONTEXT
 import com.example.setupformaps.NavigationActivity
 import com.example.setupformaps.R
 import com.example.setupformaps.user
@@ -25,10 +26,6 @@ class NavigationManager {
 
         /**
          * Starts the Navigation SDK and sets the camera to follow the device's location.
-         */
-        /**
-         * Starts the Navigation SDK and sets the camera to follow the device's location. Calls the
-         * navigateToPlace() method when the navigator is ready.
          */
         public fun initializeNavigationSdk() {
             // Get a navigator.
@@ -67,19 +64,6 @@ class NavigationManager {
                         }
                     }
                 })
-        }
-
-        @SuppressLint("MissingPermission")
-        public fun initializeNavigationFragment(activity: AppCompatActivity){
-            val mNavFragment =
-                activity.supportFragmentManager.findFragmentById(R.id.navigation_fragment) as NavigationFragment?
-
-            // Set the camera to follow the device location with 'TILTED' driving view.
-            mNavFragment?.getMapAsync { googleMap ->
-                googleMap.followMyLocation(
-                    CameraPerspective.TILTED
-                )
-            }
         }
 
         /**
@@ -153,7 +137,7 @@ class NavigationManager {
          * @param errorMessage The message to display.
          */
         private fun displayMessage(errorMessage: String) {
-            Toast.makeText(APPLICATION, errorMessage, Toast.LENGTH_LONG).show()
+            Toast.makeText(CONTEXT, errorMessage, Toast.LENGTH_LONG).show()
             Log.d(TAG, errorMessage)
         }
         private val TAG: String = NavigationActivity::class.java.getSimpleName()

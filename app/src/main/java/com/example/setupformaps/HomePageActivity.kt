@@ -7,31 +7,27 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.setupformaps.application.ButtonClickManager
 import com.example.setupformaps.application.Permissions
 import com.example.setupformaps.user.Caretaker
-import com.example.setupformaps.user.Commuter
 import com.example.setupformaps.user.User
-import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.places.api.model.Place
 
 
 var user : User? = null;
 var buttonClickManager : ButtonClickManager? = null;
 
+lateinit var APPLICATION : Application;
 lateinit var CONTEXT : Context;
 var currentActivity : Activity? = null;
-lateinit var APPLICATION : Application;
 
 /**
  * Main Activity that opens on launch of the app.

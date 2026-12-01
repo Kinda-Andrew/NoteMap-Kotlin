@@ -1,11 +1,15 @@
 package com.example.setupformaps
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
 import com.example.setupformaps.application.NavigationManager
 import com.example.setupformaps.application.Permissions
 import com.example.setupformaps.user.Commuter
+import com.google.android.gms.maps.GoogleMap.CameraPerspective
+import com.google.android.libraries.navigation.NavigationFragment
 
 /**
  * An activity that displays a map and a navigation UI, guiding the user from their current location
@@ -17,7 +21,7 @@ class NavigationActivity : BaseActivity() {
         setContentView(R.layout.activity_navigation)
 
         if (Permissions.isEnabled(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            NavigationManager.initializeNavigationFragment(this);
+            initializeNavigationFragment();
         } else {
             Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION, this)
         } //request permissions, then initialize in callback if granted
@@ -34,9 +38,21 @@ class NavigationActivity : BaseActivity() {
             PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION -> {
                 // If request is canceled, the result arrays are empty.
                 if (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    NavigationManager.initializeNavigationFragment(this);
+                    initializeNavigationFragment();
                 }
             }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    public fun initializeNavigationFragment(){
+        val mNavFragment = supportFragmentManager.findFragmentById(R.id.navigation_fragment) as NavigationFragment?
+
+        // Set the camera to follow the device location with 'TILTED' driving view.
+        mNavFragment?.getMapAsync { googleMap ->
+            googleMap.followMyLocation(
+                CameraPerspective.TILTED
+            )
         }
     }
 
