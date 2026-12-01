@@ -22,6 +22,12 @@ class NavigationManager {
 
         /**
          * Starts the Navigation SDK and sets the camera to follow the device's location.
+         *
+         * Executes a function provided by the caller on success.
+         * Executes a function provided by the caller on failure.
+         *
+         * @param onSuccess The function to be called if initialization succeeds
+         * @param onFailure The function to be called if initialization fails
          */
         public fun initializeNavigationSdk(onSuccess: () -> Unit, onFailure: () -> Unit) {
             // Get a navigator.
@@ -64,13 +70,17 @@ class NavigationManager {
         }
 
         /**
-         * Requests directions from the user's current location to a specific place (provided by the
-         * Google Places API).
+         * Requests directions from the user's current location to a specific place.
+         *
+         * Executes a function provided by the caller on success.
+         * Executes a function provided by the caller on failure.
+         *
+         * @param placeId The Google Places API place ID of the destination
+         * @param onSuccess The function to be called when a route is successfully calculated
+         * @param onFailure The function to be called when route calculation fails
          */
         public fun calculateRoute(placeId: String, onSuccess: () -> Unit, onFailure: () -> Unit) {
             if (mNavigator == null) return;
-
-            stopGuidance()
 
             if (placeId == ""){
                 onFailure();
@@ -120,20 +130,22 @@ class NavigationManager {
 
         /**
          * Returns the navigator's current route segment.
+         *
+         * @return The navigator's current route segment
          * */
         public fun getCurrentRouteSegment() : RouteSegment?{
             return mNavigator?.currentRouteSegment;
         }
 
         /**
-         * Starts guidance.
+         * Starts turn-by-turn guidance on the navigator.
          * */
         public fun startGuidance(){
             mNavigator?.startGuidance()
         }
 
         /**
-         * Stops guidance and clears destinations.
+         * Stops guidance and clears destinations on the navigator.
          * */
         public fun stopGuidance(){
             mNavigator?.stopGuidance()
