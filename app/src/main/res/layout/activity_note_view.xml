@@ -5,19 +5,31 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16sp"
+    android:weightSum="100"
+    >
 
 
     <TextView
         android:id="@+id/storedNote"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="70"
+        android:maxLines="10"
+        android:textSize="40sp"
+        android:scrollbars="vertical"
+        android:lineSpacingExtra="3dp"
+
         />
 
     <Button
         android:id="@+id/returnToNav"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="30"
+        android:textSize="50sp"
         android:text="@string/returnToNavigation" />
+
+
 
 </LinearLayout>

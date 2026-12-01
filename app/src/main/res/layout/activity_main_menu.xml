@@ -11,27 +11,35 @@
        android:layout_width="match_parent"
        android:layout_height="match_parent"
        android:orientation="vertical" >
+
        <Button android:id="@+id/map_button_id"
            android:layout_width="match_parent"
            android:layout_height="0dp"
            android:layout_weight="25"
+           android:textSize="40sp"
            android:text="@string/send_to_map" />
+
        <Button android:id="@+id/place_button_id"
            android:layout_width="match_parent"
            android:layout_height="0dp"
            android:layout_weight="25"
+           android:textSize="40sp"
            android:text="@string/send_to_place" />
+
        <Button android:id="@+id/note_button_id"
            android:layout_width="match_parent"
            android:layout_height="0dp"
            android:layout_weight="25"
+           android:textSize="40sp"
            android:text="@string/send_to_note"
            />
        <Button android:id="@+id/navigation_button_id"
            android:layout_width="match_parent"
            android:layout_height="0dp"
            android:layout_weight="25"
+           android:textSize="40sp"
            android:text="@string/send_to_navigation" />
+
    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

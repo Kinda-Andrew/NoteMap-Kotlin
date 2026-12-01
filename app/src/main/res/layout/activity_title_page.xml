@@ -8,12 +8,21 @@
     android:padding="16dp"
     android:weightSum="100">
 
+    <ImageView
+        android:id="@+id/myImageView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="20"
+        android:src="@drawable/ic_launcher_foreground"
+        android:contentDescription="@string/notemap_icon_alt_text" />
 
     <TextView
         android:id="@+id/MainMenuTitle"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="60"
+        android:layout_weight="40"
+        android:textSize="80sp"
+        android:gravity="center"
         android:text="@string/app_name"
         android:textAppearance="@style/TextAppearance.AppCompat.Large" />
 
@@ -23,6 +32,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="40"
+        android:textSize="50sp"
         android:text="@string/send_to_main_menu" />
 
 </LinearLayout>

@@ -1,20 +1,19 @@
 <resources>
     <string name="app_name">NoteMap</string>
-    <string name="title_activity_maps">NoteMap</string>
     <string name="home_page_note_button">Click here</string>
-    <string name="hello_I_am_a_button">Hello, I am a Button</string>
-    <string name="send_to_map">click to go to map</string>
+    <string name="send_to_map">View your Location</string>
     <string name="Back_Pairing">Back to Home</string>
     <string name="Make_Note">Make A Note</string>
     <string name="enter_note_here">Enter note here</string>
     <string name="save">Save Note</string>
-    <string name="send_to_navigation">click to go to navigation</string>
-    <string name="send_to_place">click to go to place</string>
-    <string name="send_to_note">send to note</string>
+    <string name="send_to_navigation">Begin Route</string>
+    <string name="send_to_place">Choose your destination</string>
+    <string name="send_to_note">Set a Note Reminder</string>
     <string name="cancel_button">Cancel Route</string>
     <string name="Read_Note">Read Note</string>
     <string name="saveStorageNote">Use Saved Note</string>
     <string name="noSavedNoteMsg">No Saved Note</string>
     <string name="returnToNavigation">Return to Navigation</string>
     <string name="send_to_main_menu">Begin planning your trip</string>
+    <string name="notemap_icon_alt_text">NoteMap Icon</string>
 </resources>

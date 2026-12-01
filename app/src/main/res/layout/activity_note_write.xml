@@ -6,13 +6,14 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:weightSum="100">
+    android:weightSum="100"
+    xmlns:note="http://schemas.android.com/apk/res-auto">
 
     <EditText
         android:id="@+id/noteInput"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="30"
+        android:layout_weight="40"
         android:autofillHints=""
         android:maxLines="10"
         android:hint="@string/enter_note_here"
@@ -20,6 +21,7 @@
         android:gravity="top|start"
         android:scrollbars="vertical"
         android:lineSpacingExtra="3dp"
+        android:textSize="25sp"
 
         />
 
@@ -28,21 +30,25 @@
 
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="20"
+        android:layout_weight="10"
+        android:textSize="25sp"
         android:text="@string/save" />
 
     <TextView
         android:id="@+id/storedNote"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="30"
+        android:layout_weight="40"
+        android:scrollbars="vertical"
+        android:textSize="25sp"
         />
 
     <Button
         android:id="@+id/saveStorageNote"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="20"
+        android:layout_weight="10"
+        android:textSize="25sp"
         android:text="@string/saveStorageNote" />
 
 </LinearLayout>
