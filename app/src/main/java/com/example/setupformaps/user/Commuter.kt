@@ -14,7 +14,6 @@ import com.example.setupformaps.user
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RouteSegment
 import java.util.PriorityQueue
 import org.locationtech.jts.geom.Coordinate
@@ -118,11 +117,14 @@ class Commuter(private var shareableCode : String) : User() {
      * @param destinationId The new destination ID.
      * */
     private fun onDestinationChanged(destinationId: String?){
-        this.isRunning = false;
-        NavigationManager.stopNavigation()
+        this.isRunning = false; //kill update loop thread
+        NavigationManager.stopGuidance()
 
         this.destinationId = destinationId ?: ""; //`null` becomes empty string
-        NavigationManager.calculateRoute(this::onRouteStart, this::onRouteEnd);
+        NavigationManager.calculateRoute(this.destinationId ,
+            this::onRouteStart,
+            this::clearRoute
+        );
     }
 
 
@@ -164,9 +166,9 @@ class Commuter(private var shareableCode : String) : User() {
      *
      * This function should be called after a route is calculated.
      * */
-    public fun onRouteStart(n: Navigator){
-        this.setRoute(n.currentRouteSegment);
-        n.startGuidance() // Start turn-by-turn guidance along the current route.
+    public fun onRouteStart(){
+        this.setRoute(NavigationManager.getCurrentRouteSegment());
+        NavigationManager.startGuidance() // Start turn-by-turn guidance along the current route.
 
         isRunning = true;
         Thread{
@@ -184,11 +186,16 @@ class Commuter(private var shareableCode : String) : User() {
      *
      * This function should be called when the route is finished.
      * */
-    public fun onRouteEnd(n : Navigator){
-        n.stopGuidance()
-        n.clearDestinations()
-
+    public fun onRouteEnd(){
+        clearRoute();
+        NavigationManager.stopGuidance();
         this.isRunning = false; //kills the thread
+    }
+
+    /**
+     * Sets local and database `route` to `null`.
+     * */
+    private fun clearRoute(){
         this.route = null;
         DatabaseManager.setRoute(null);
     }

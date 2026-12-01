@@ -2,12 +2,9 @@ package com.example.setupformaps.user
 
 import com.example.setupformaps.MapsActivity
 import com.example.setupformaps.NoteWriteActivity
-import com.example.setupformaps.PlacePickerActivity
 import com.example.setupformaps.application.DatabaseManager
 import com.example.setupformaps.currentActivity
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.libraries.navigation.internal.apo.cu
-import com.google.android.libraries.places.api.model.Place
 
 class Caretaker(private val code: String) : User() {
     private var note : String = "";

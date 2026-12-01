@@ -10,6 +10,7 @@ import com.google.android.datatransport.BuildConfig
 import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
 import com.google.android.libraries.navigation.Navigator
+import com.google.android.libraries.navigation.RouteSegment
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
@@ -66,14 +67,13 @@ class NavigationManager {
          * Requests directions from the user's current location to a specific place (provided by the
          * Google Places API).
          */
-        public fun calculateRoute(onSuccess: (Navigator) -> Unit, onFailure: (Navigator) -> Unit) {
+        public fun calculateRoute(placeId: String, onSuccess: () -> Unit, onFailure: () -> Unit) {
             if (mNavigator == null) return;
 
-            stopNavigation()
+            stopGuidance()
 
-            val placeId = user!!.getCommuterDestinationId();
             if (placeId == ""){
-                onFailure(mNavigator!!);
+                onFailure();
                 return
             };
 
@@ -82,7 +82,7 @@ class NavigationManager {
                 destination = Waypoint.builder().setPlaceIdString(placeId).build()
             } catch (e: Waypoint.UnsupportedPlaceIdException) {
                 displayMessage("Error starting navigation: Place ID is not supported.")
-                onFailure(mNavigator!!);
+                onFailure();
                 return
             }
 
@@ -104,7 +104,7 @@ class NavigationManager {
                         )
                     }
 
-                    onSuccess(mNavigator!!); // e.g., start guidance
+                    onSuccess(); // e.g., start guidance
                 } else {
                     when (routeDescription.routeStatus) {
                         Navigator.RouteStatus.NO_ROUTE_FOUND -> displayMessage("Error starting navigation: No route found.")
@@ -113,18 +113,31 @@ class NavigationManager {
                         Navigator.RouteStatus.ROUTING_TIMEOUT -> displayMessage("Error starting navigation: Routing timed out.")
                         else -> displayMessage("Error starting navigation: ${routeDescription.routeStatus}")
                     }
-                    onFailure(mNavigator!!);
+                    onFailure();
                 }
             }
         }
 
         /**
-         * Stops navigation and clears destinations.
+         * Returns the navigator's current route segment.
          * */
-        public fun stopNavigation(){
-            if (mNavigator == null) return;
-            mNavigator!!.stopGuidance()
-            mNavigator!!.clearDestinations()
+        public fun getCurrentRouteSegment() : RouteSegment?{
+            return mNavigator?.currentRouteSegment;
+        }
+
+        /**
+         * Starts guidance.
+         * */
+        public fun startGuidance(){
+            mNavigator?.startGuidance()
+        }
+
+        /**
+         * Stops guidance and clears destinations.
+         * */
+        public fun stopGuidance(){
+            mNavigator?.stopGuidance()
+            mNavigator?.clearDestinations()
         }
 
         /**

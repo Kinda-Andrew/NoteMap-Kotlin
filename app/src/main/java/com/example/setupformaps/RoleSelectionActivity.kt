@@ -38,6 +38,7 @@ class RoleSelectionActivity : BaseActivity() {
         }
         Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this)
 
+
         val radioGroup = findViewById<RadioGroup>(R.id.roleRadioGroup)
 
         val pairingCodeDisplay = findViewById<TextView>(R.id.pairingCodeLabel)
@@ -46,6 +47,7 @@ class RoleSelectionActivity : BaseActivity() {
         val pairingCodeInput = findViewById<EditText>(R.id.pairingCodeInput)
 
         val continueButton = findViewById<Button>(R.id.continueButton)
+
 
         pairingCodeDisplay.text = DatabaseManager.generateCode();
 
