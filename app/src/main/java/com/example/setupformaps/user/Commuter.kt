@@ -5,9 +5,11 @@ import android.location.Location
 import android.util.Log
 import androidx.annotation.RequiresPermission
 import com.example.setupformaps.CONTEXT
+import com.example.setupformaps.NoteWriteActivity
 import com.example.setupformaps.application.DatabaseManager
 import com.example.setupformaps.application.NavigationManager
 import com.example.setupformaps.application.Notifications
+import com.example.setupformaps.currentActivity
 import com.example.setupformaps.user
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -70,6 +72,8 @@ class Commuter(private var shareableCode : String) : User() {
     private fun onNoteChanged(note: String?){ // update local `note` only when database is updated
         if (note != null) this.note = note;
         else this.note = "";
+
+        if (currentActivity is NoteWriteActivity) (currentActivity as NoteWriteActivity).updateNoteText(this.note);
     }
 
 

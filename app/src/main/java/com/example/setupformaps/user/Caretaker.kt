@@ -1,6 +1,7 @@
 package com.example.setupformaps.user
 
 import com.example.setupformaps.MapsActivity
+import com.example.setupformaps.NoteWriteActivity
 import com.example.setupformaps.PlacePickerActivity
 import com.example.setupformaps.application.DatabaseManager
 import com.example.setupformaps.currentActivity
@@ -30,6 +31,8 @@ class Caretaker(private val code: String) : User() {
     private fun onNoteChanged(note: String?){ // update local `note` only when database is updated
         if (note != null) this.note = note;
         else this.note = "";
+
+        if (currentActivity is NoteWriteActivity) (currentActivity as NoteWriteActivity).updateNoteText(this.note);
     }
 
 
