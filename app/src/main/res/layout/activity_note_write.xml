@@ -14,6 +14,7 @@
         android:layout_height="0dp"
         android:layout_weight="30"
         android:autofillHints=""
+        android:maxLines="10"
         android:hint="@string/enter_note_here"
         android:inputType="textMultiLine"
         android:gravity="top|start"

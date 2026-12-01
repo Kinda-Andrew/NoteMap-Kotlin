@@ -40,11 +40,8 @@ class NoteWriteActivity : AppCompatActivity() {
 
         val context = applicationContext
 
-        //put file name into constants?? or into strings.xml?
-        val file = File(context.filesDir,"notestorage")
-      //  file.writeText("content")
-        val savedNote = file.readText()
-        storedNoteView.text = savedNote;
+        storedNoteView.text = getMostRecentNote(context)
+
 
         val saveNote: Button = findViewById(R.id.saveNote)
         saveNote.setOnClickListener {
