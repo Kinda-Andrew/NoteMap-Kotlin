@@ -15,4 +15,5 @@
     <string name="Read_Note">Read Note</string>
     <string name="saveStorageNote">Use Saved Note</string>
     <string name="noSavedNoteMsg">No Saved Note</string>
+    <string name="returnToNavigation">Return to Navigation</string>
 </resources>

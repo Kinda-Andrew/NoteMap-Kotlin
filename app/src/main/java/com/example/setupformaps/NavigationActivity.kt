@@ -440,7 +440,7 @@ class NavigationActivity : AppCompatActivity() {
 
     fun setupNoteButton(sendNoteButton: Button) {
         sendNoteButton.setOnClickListener {
-            val intent = Intent(this, NoteWriteActivity::class.java)
+            val intent = Intent(this, NoteViewActivity::class.java)
             startActivity(intent)
         }
     }
