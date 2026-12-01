@@ -86,7 +86,7 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
      * Requests commuter location, then moves the camera to that location when it becomes available.
      * Also draws a dot on the map at the location.
      * */
-    fun tryShowUserOnMap(){
+    private fun tryShowUserOnMap(){
         user!!.getCommuterLocation { pos ->
             if (pos != null) {
                 mMap.animateCamera(
@@ -99,46 +99,49 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    fun drawRoute(latLngs: List<LatLng>?){
-        polyline?.remove()
-        polyline = null
+    public fun drawRoute(latLngs: List<LatLng>?){
+        if (!isDestroyed && !isFinishing) {
+            polyline?.remove()
+            polyline = null
 
-        if (latLngs == null) return;
+            if (latLngs == null) return;
 
-        polyline = mMap.addPolyline(
-        PolylineOptions()
-            .addAll(latLngs)
-            .zIndex(1f)
-            .color(Color.BLUE)
-            .width(10f)
-        )
+            polyline = mMap.addPolyline(
+                PolylineOptions()
+                    .addAll(latLngs)
+                    .zIndex(1f)
+                    .color(Color.BLUE)
+                    .width(10f)
+            )
+        }
     }
 
-    fun drawLocation(loc: LatLng?){
-        Log.d("MapsActivityDebug", "drawing location");
-        if (loc == null){
-            if (circle != null){
-                circle?.remove()
-                circle = null;
+    public fun drawLocation(loc: LatLng?){
+        if (!isDestroyed && !isFinishing) {
+            Log.d("MapsActivityDebug", "drawing location");
+            if (loc == null) {
+                if (circle != null) {
+                    circle?.remove()
+                    circle = null;
+                }
+            } else if (circle != null) {
+                circle?.center = loc;
+            } else {
+                circle = mMap.addCircle(
+                    CircleOptions()
+                        .center(loc)
+                        .zIndex(2f)
+                        .radius(getCircleRadius())
+                        .fillColor(Color.BLUE)
+                        .strokeColor(Color.WHITE)
+                        .strokeWidth(3f)
+                )
             }
-        }
-        else if (circle != null){
-            circle?.center = loc;
-        }
-        else{
-            circle = mMap.addCircle(
-            CircleOptions()
-                .center(loc)
-                .zIndex(2f)
-                .radius(getCircleRadius())
-                .fillColor(Color.BLUE)
-                .strokeColor(Color.WHITE)
-                .strokeWidth(3f)
-            )
         }
     }
 
     private fun getCircleRadius() : Double{
         return 20 * ((2.0).pow(15.0 - mMap.cameraPosition.zoom));
     }
+
 }

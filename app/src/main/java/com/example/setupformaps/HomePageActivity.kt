@@ -89,7 +89,7 @@ class HomePageActivity : BaseActivity() {
     }
 
 
-    fun setupPlaceButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
+    private fun setupPlaceButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
 
         val placeLauncher = registerForActivityResult(
             StartActivityForResult()
@@ -130,7 +130,7 @@ class HomePageActivity : BaseActivity() {
 
     }
 
-    fun setupNoteButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
+    private fun setupNoteButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
 
         val noteLauncher = registerForActivityResult(
             StartActivityForResult()
@@ -176,7 +176,7 @@ class HomePageActivity : BaseActivity() {
 
     }
 
-    fun setupNavButton(placeButton: Button, noteButton: Button, sendNavButton: Button){
+    private fun setupNavButton(placeButton: Button, noteButton: Button, sendNavButton: Button){
         /**
          * assigns a button to send the user to the navigation screen
          */
@@ -197,7 +197,7 @@ class HomePageActivity : BaseActivity() {
         }
     }
 
-    fun setButtonColor(button : Button, id : Int){
+    private fun setButtonColor(button : Button, id : Int){
         val color = ContextCompat.getColor(this, id)
         button.backgroundTintList = ColorStateList.valueOf(color)
     }
@@ -205,7 +205,7 @@ class HomePageActivity : BaseActivity() {
     /**
      * checks which buttons should be which color, and sets them.
      */
-    fun evaluateButtonColor(placeButton: Button,noteButton: Button,navButton: Button){
+    private fun evaluateButtonColor(placeButton: Button,noteButton: Button,navButton: Button){
 
         if(buttonClickManager?.getDestinationEntered() == false){
             setButtonColor(placeButton,R.color.yellow);
@@ -224,7 +224,6 @@ class HomePageActivity : BaseActivity() {
             setButtonColor(navButton,R.color.yellow);
         }
     }
-
 }
 
 

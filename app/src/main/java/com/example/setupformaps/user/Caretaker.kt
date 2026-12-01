@@ -1,5 +1,6 @@
 package com.example.setupformaps.user
 
+import android.provider.ContactsContract
 import com.example.setupformaps.MapsActivity
 import com.example.setupformaps.NoteWriteActivity
 import com.example.setupformaps.application.DatabaseManager
@@ -29,8 +30,10 @@ class Caretaker(private val code: String) : User() {
         if (note != null) this.note = note;
         else this.note = "";
 
-        if (currentActivity is NoteWriteActivity) {
-            (currentActivity as NoteWriteActivity).updateNoteText(this.note);
+
+        val activity = currentActivity;
+        if (activity is NoteWriteActivity){
+            activity.updateNoteText(this.note);
         }
     }
 
@@ -41,8 +44,9 @@ class Caretaker(private val code: String) : User() {
     private fun onRouteChanged(route: List<LatLng>?){
         this.route = route;
 
-        if (currentActivity is MapsActivity){
-            (currentActivity as MapsActivity).drawRoute(route);
+        val activity = currentActivity;
+        if (activity is MapsActivity){
+            activity.drawRoute(route);
         }
     }
 
@@ -76,8 +80,9 @@ class Caretaker(private val code: String) : User() {
     private fun onLastLocationChanged(loc: LatLng?){
         lastLocation = loc;
 
-        if (currentActivity is MapsActivity){
-            (currentActivity as MapsActivity).drawLocation(loc);
+        val activity = currentActivity;
+        if (activity is MapsActivity){
+            activity.drawLocation(loc);
         }
     }
 }

@@ -31,7 +31,7 @@ class Commuter(private var shareableCode : String) : User() {
     @Volatile private var note : String = "";
     private var route : RouteSegment? = null;
 
-    private var client =  LocationServices.getFusedLocationProviderClient(CONTEXT);
+    private val client =  LocationServices.getFusedLocationProviderClient(CONTEXT);
 
     init { //sets up the DatabaseManager
         DatabaseManager.initialize(
@@ -71,7 +71,10 @@ class Commuter(private var shareableCode : String) : User() {
         if (note != null) this.note = note;
         else this.note = "";
 
-        if (currentActivity is NoteWriteActivity) (currentActivity as NoteWriteActivity).updateNoteText(this.note);
+        val activity = currentActivity;
+        if (activity is NoteWriteActivity) {
+            activity.updateNoteText(this.note);
+        }
     }
 
 

@@ -43,6 +43,8 @@ class NoteWriteActivity : BaseActivity() {
     }
 
     public fun updateNoteText(text: String){
-        if (!noteInput.hasFocus()) noteInput.setText(text); //dont set text while the user is editing it
+        if (!isDestroyed && !isFinishing){
+            if (!noteInput.hasFocus()) noteInput.setText(text); //dont set text while the user is editing it
+        }
     }
 }
