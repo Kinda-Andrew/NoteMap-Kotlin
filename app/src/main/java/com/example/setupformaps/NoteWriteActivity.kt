@@ -1,5 +1,6 @@
 package com.example.setupformaps
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.widget.Button
@@ -49,7 +50,8 @@ class NoteWriteActivity : AppCompatActivity() {
         saveNote.setOnClickListener {
 
             user!!.setCommuterNote(noteInput.getText().toString());
-            file.writeText(noteInput.getText().toString())
+            saveNoteToArchive(context,noteInput.getText().toString())
+
             setResult(RESULT_OK)
             finish()
         }
@@ -57,7 +59,11 @@ class NoteWriteActivity : AppCompatActivity() {
         val saveStorageNote: Button = findViewById(R.id.saveStorageNote)
         saveStorageNote.setOnClickListener {
 
-            user!!.setCommuterNote(file.readText());
+
+            val note = getMostRecentNote(context)
+            saveNoteToArchive(context,note)
+            user!!.setCommuterNote(note);
+
             setResult(RESULT_OK)
             finish()
         }
@@ -68,14 +74,42 @@ class NoteWriteActivity : AppCompatActivity() {
         noteInput.setText(user!!.getCommuterNote());
 
         val context = applicationContext
-        val file = File(context.filesDir,"notestorage")
-        if(file.exists()){
-            storedNoteView.text = file.readText();
-        }
-        else{
-            //file doesn't exist
-            storedNoteView.text = getString(R.string.noSavedNoteMsg);
-        }
+        val note = getMostRecentNote(context)
+        storedNoteView.text = note
 
     }
+
+
+    fun saveNoteToArchive(context: Context, note: String) {
+        // check if a folder called "notes" exists
+        val notesDir = File(context.filesDir, "notes")
+        if (!notesDir.exists()) {
+            notesDir.mkdirs() // Creates the folder if it doesn't exist yet
+        }
+
+        // set filename to current time, which makes it unique
+        val fileName = "note_${System.currentTimeMillis()}.txt"
+        val file = File(notesDir, fileName)
+
+        file.writeText(note)
+    }
+
+    fun getMostRecentNote(context: Context): String {
+        val notesDir = File(context.filesDir, "notes")
+
+        // Return noSavedNoteMsg if the folder doesn't exist/is empty
+
+        if (!notesDir.exists() || !notesDir.isDirectory) {
+            return getString(R.string.noSavedNoteMsg)
+        }
+
+        // Find the file with the newest lastModified timestamp
+        val latestFile = notesDir.listFiles()
+            ?.filter { it.isFile && it.extension == "txt" }
+            ?.maxByOrNull { it.lastModified() }
+
+        return latestFile?.readText() ?: getString(R.string.noSavedNoteMsg)
+    }
+
+
 }
