@@ -65,22 +65,31 @@ class RoleSelectionActivity : BaseActivity() {
         }
 
         continueButton.setOnClickListener {
+            continueButton.isEnabled = false;
             if (radioGroup.checkedRadioButtonId == R.id.caretakerRadio){
                 val code = pairingCodeInput.text.toString();
                 DatabaseManager.ifKeyExists(code,
                     {
                         user = Caretaker(code);
                         startActivity(homePageActivity);
+                        continueButton.isEnabled = true;
                     },
-                    {
-                        // pairing code doesn't exist in database
+                    {// pairing code doesn't exist in database
+                        continueButton.isEnabled = true;
                     }
                 );
             }
             else{
                 user = Commuter(pairingCodeDisplay.text.toString());
-                NavigationManager.initializeNavigationSdk();
-                startActivity(homePageActivity);
+                NavigationManager.initializeNavigationSdk (
+                    {
+                        startActivity(homePageActivity);
+                        continueButton.isEnabled = true;
+                    },
+                    {
+                        continueButton.isEnabled = true;
+                    }
+                )
             }
         }
     }

@@ -1,19 +1,14 @@
 package com.example.setupformaps.application
 
-import android.annotation.SuppressLint
 import android.util.Log
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.example.setupformaps.APPLICATION
 import com.example.setupformaps.CONTEXT
 import com.example.setupformaps.NavigationActivity
-import com.example.setupformaps.R
 import com.example.setupformaps.user
 import com.google.android.datatransport.BuildConfig
-import com.google.android.gms.maps.GoogleMap.CameraPerspective
 import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
-import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
@@ -27,7 +22,7 @@ class NavigationManager {
         /**
          * Starts the Navigation SDK and sets the camera to follow the device's location.
          */
-        public fun initializeNavigationSdk() {
+        public fun initializeNavigationSdk(onSuccess: () -> Unit, onFailure: () -> Unit) {
             // Get a navigator.
             NavigationApi.getNavigator(
                 APPLICATION,
@@ -36,6 +31,7 @@ class NavigationManager {
                     public override fun onNavigatorReady(navigator: Navigator) {
                         displayMessage("Navigator ready.")
                         mNavigator = navigator
+                        onSuccess();
                     }
 
                     /**
