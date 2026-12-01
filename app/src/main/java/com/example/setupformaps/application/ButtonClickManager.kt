@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import com.example.setupformaps.PlacePickerActivity
 import com.example.setupformaps.R
 import com.example.setupformaps.buttonClickManager
-import com.example.setupformaps.databinding.ActivityMainBinding
 import com.example.setupformaps.user
 import com.google.android.libraries.places.api.model.Place
 

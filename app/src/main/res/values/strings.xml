@@ -16,4 +16,5 @@
     <string name="saveStorageNote">Use Saved Note</string>
     <string name="noSavedNoteMsg">No Saved Note</string>
     <string name="returnToNavigation">Return to Navigation</string>
+    <string name="send_to_main_menu">Begin planning your trip</string>
 </resources>

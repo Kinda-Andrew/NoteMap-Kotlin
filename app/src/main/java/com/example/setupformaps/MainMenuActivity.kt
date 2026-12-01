@@ -1,17 +1,14 @@
 package com.example.setupformaps
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -32,7 +29,7 @@ var buttonClickManager : ButtonClickManager? = null;
  * Eventually will contain options for commuter or caretaker.
  * Once a route is finished, the commuter is returned here.
  * */
-class HomePageActivity : AppCompatActivity() {
+class MainMenuActivity : AppCompatActivity() {
 
     private lateinit var navFragment: NavigationFragment
 
@@ -51,7 +48,7 @@ class HomePageActivity : AppCompatActivity() {
 
         Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this,context)
 
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.activity_main_menu)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)

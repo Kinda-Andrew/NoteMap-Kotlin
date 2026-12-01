@@ -46,7 +46,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         // buttons to navigate to the note making page and back to the home page from the map
         val sendMapButton: Button = findViewById(R.id.home_button_id)
         sendMapButton.setOnClickListener {
-            val intent = Intent(this, HomePageActivity::class.java)
+            val intent = Intent(this, MainMenuActivity::class.java)
             startActivity(intent)
         }
 
