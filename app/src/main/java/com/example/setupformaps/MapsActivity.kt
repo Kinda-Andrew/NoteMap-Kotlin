@@ -15,7 +15,6 @@ import com.example.setupformaps.databinding.ActivityMapsBinding
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.example.setupformaps.application.Permissions
 import com.google.android.gms.maps.model.Circle
 import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
@@ -75,28 +74,14 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
         mMap.uiSettings.isZoomControlsEnabled = true; // here for navigational ease, adds the + and - options onto the bottom right of the map
-
-        if (Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, MAP_STARTUP_REQUEST_CODE, this)) tryShowUserOnMap();
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray){
-        super.onRequestPermissionsResult(requestCode,  permissions, grantResults) //optional
-
-        if (requestCode == MAP_STARTUP_REQUEST_CODE){
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED){
-                tryShowUserOnMap();
-            }
-        }
+        tryShowUserOnMap();
     }
 
     fun tryShowUserOnMap(){
-        try {
-            mMap.isMyLocationEnabled = true //enables the blue dot on the map that shows the user's location. If permissions are not enabled, this will throw an exception
-            user!!.getCommuterLocation { pos ->
-                if (pos != null)  mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f))
-                    // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
-            } //requests commuter location, then moves the camera to that location when it becomes available
-        } catch (e: SecurityException){}
+        user!!.getCommuterLocation { pos ->
+            if (pos != null)  mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f))
+                // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
+        } //requests commuter location, then moves the camera to that location when it becomes available
     }
 
     fun drawRoute(latLngs: List<LatLng>?){
@@ -133,9 +118,5 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
                 .strokeWidth(3f)
             )
         }
-    }
-
-    companion object{
-        private val MAP_STARTUP_REQUEST_CODE = 1;
     }
 }
