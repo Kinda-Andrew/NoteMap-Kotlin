@@ -79,6 +79,7 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
             circle?.radius = getCircleRadius();
         } //scale the circle when zoom
 
+        drawRoute(user!!.getCommuterRoute());
         tryShowUserOnMap();
     }
 

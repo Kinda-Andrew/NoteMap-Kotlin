@@ -193,8 +193,5 @@ class NavigationManager {
             Log.d(TAG, errorMessage)
         }
         private val TAG: String = NavigationActivity::class.java.getSimpleName()
-
-        //ChIJm7NJkla3j4AR8vR-HWRxgOo computer history museum
-        //ChIJpUEO1irYhVQRuIGaYe40bQQ surrey central
     }
 }
