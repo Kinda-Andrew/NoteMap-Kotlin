@@ -1,7 +1,12 @@
 package com.example.setupformaps.user
 
+import com.example.setupformaps.MapsActivity
+import com.example.setupformaps.PlacePickerActivity
 import com.example.setupformaps.application.DatabaseManager
+import com.example.setupformaps.currentActivity
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.libraries.navigation.internal.apo.cu
+import com.google.android.libraries.places.api.model.Place
 
 class Caretaker(private val code: String) : User() {
     private var note : String = "";
@@ -33,7 +38,10 @@ class Caretaker(private val code: String) : User() {
     }
     private fun onRouteChanged(route: List<LatLng>?){
         this.route = route;
-        // TODO: draw polyline in MapsActivity
+
+        if (currentActivity is MapsActivity){
+            // TODO: Draw polyline
+        }
     }
 
 
@@ -65,6 +73,9 @@ class Caretaker(private val code: String) : User() {
 
     private fun onLastLocationChanged(loc: LatLng?){
         lastLocation = loc;
-        // TODO: move a dot on map representing the commuter
+
+        if (currentActivity is MapsActivity){
+            // TODO: move a dot on map representing the commuter
+        }
     }
 }

@@ -20,7 +20,7 @@ import com.google.android.libraries.places.widget.PlaceAutocomplete
 import com.google.android.libraries.places.widget.PlaceAutocompleteActivity
 
 /** An activity to launch PlaceAutocomplete from Places SDK and fetch the selected Place. */
-class PlacePickerActivity : AppCompatActivity() {
+class PlacePickerActivity : BaseActivity() {
 
     private val autocompleteLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->

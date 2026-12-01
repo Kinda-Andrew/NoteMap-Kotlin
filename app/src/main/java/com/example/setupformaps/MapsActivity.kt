@@ -13,17 +13,15 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.example.setupformaps.databinding.ActivityMapsBinding
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowCompat.enableEdgeToEdge
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.setupformaps.application.Permissions
-import com.example.setupformaps.user.Commuter
 
 /**
  * This activity is responsible for displaying the map,
  * as well as routing the user to note input and destination input.
  * */
-class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
+class MapsActivity : BaseActivity(), OnMapReadyCallback {
     public lateinit var mMap: GoogleMap
     private lateinit var binding: ActivityMapsBinding
 
@@ -71,13 +69,13 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         mMap = googleMap
         mMap.uiSettings.isZoomControlsEnabled = true; // here for navigational ease, adds the + and - options onto the bottom right of the map
 
-        if (Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, Permissions.MAP_STARTUP_REQUEST_CODE, this)) tryShowUserOnMap();
+        if (Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, MAP_STARTUP_REQUEST_CODE, this)) tryShowUserOnMap();
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray){
         super.onRequestPermissionsResult(requestCode,  permissions, grantResults) //optional
 
-        if (requestCode == Permissions.MAP_STARTUP_REQUEST_CODE){
+        if (requestCode == MAP_STARTUP_REQUEST_CODE){
             if (grantResults[0] == PackageManager.PERMISSION_GRANTED){
                 tryShowUserOnMap();
             }
@@ -92,5 +90,9 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
                     // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
             } //requests commuter location, then moves the camera to that location when it becomes available
         } catch (e: SecurityException){}
+    }
+
+    companion object{
+        private val MAP_STARTUP_REQUEST_CODE = 1;
     }
 }

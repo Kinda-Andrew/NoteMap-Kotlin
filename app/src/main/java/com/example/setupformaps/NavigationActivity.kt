@@ -11,7 +11,7 @@ import com.example.setupformaps.user.Commuter
  * An activity that displays a map and a navigation UI, guiding the user from their current location
  * to a single, given destination.
  */
-class NavigationActivity : AppCompatActivity() {
+class NavigationActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_navigation)

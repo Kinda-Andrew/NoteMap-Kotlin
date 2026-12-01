@@ -1,5 +1,6 @@
 package com.example.setupformaps.application
 
+import android.util.Log
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.navigation.RouteSegment
 import com.google.firebase.database.DataSnapshot
@@ -7,6 +8,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import org.jetbrains.annotations.Debug
 
 /**
  * This class is used to manage the database. Data is stored in the following format:
@@ -50,11 +52,10 @@ class DatabaseManager{
             onRouteChanged : ((List<LatLng>?) -> Unit)?,
             onLastLocationChanged : ((LatLng?) -> Unit)?
         ){
-            ref = FirebaseDatabase.getInstance(URL).reference.child(code);
-            noteField = ref.child("note");
-            destinationField = ref.child("destination")
-            routeField = ref.child("route")
-            lastLocationField = ref.child("lastLocation");
+            noteField = ref.child(code).child("note");
+            destinationField = ref.child(code).child("destination")
+            routeField = ref.child(code).child("route")
+            lastLocationField = ref.child(code).child("lastLocation");
 
 
             // setup listeners for when data changes
@@ -165,7 +166,7 @@ class DatabaseManager{
         }
         private val URL = "https://notemap-database-default-rtdb.firebaseio.com/";
 
-        private lateinit var ref : DatabaseReference;
+        private var ref = FirebaseDatabase.getInstance(URL).reference;
         private lateinit var noteField : DatabaseReference;
         private lateinit var destinationField : DatabaseReference;
         private lateinit var routeField : DatabaseReference;
@@ -175,5 +176,21 @@ class DatabaseManager{
         private var destinationListener: ValueEventListener? = null;
         private var routeListener: ValueEventListener? = null;
         private var locationListener: ValueEventListener? = null;
+
+        public fun generateCode() : String{
+            return "placeholder";
+        }
+
+        public fun ifKeyExists(key: String, onSuccess: () -> Unit, onFailure: () -> Unit){
+            Log.d("DatabaseDebug", "ifKeyExists()");
+            ref.child(key).addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    if (snapshot.exists()) onSuccess();
+                    else onFailure()
+                }
+
+                override fun onCancelled(error: DatabaseError) {}
+            })
+        }
     }
 }

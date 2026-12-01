@@ -18,7 +18,7 @@ import java.util.PriorityQueue
 import org.locationtech.jts.geom.Coordinate
 import util.CoordinateMath
 
-class Commuter() : User() {
+class Commuter(private var shareableCode : String) : User() {
     @Volatile private var lastLocation : LatLng? = null;
     private var locationSnapshots = PriorityQueue<Location> { o1, o2 -> // sorted oldest to newest
         o1.time.compareTo(o2.time)
@@ -27,7 +27,6 @@ class Commuter() : User() {
     private var destinationId : String = ""
     private var destinationName : String = ""
 
-    private var shareableCode : String = "placeholder"; //used as the key to your data in the database
     @Volatile private var note : String = "";
     private var route : RouteSegment? = null;
 

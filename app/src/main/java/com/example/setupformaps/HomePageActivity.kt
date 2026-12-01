@@ -1,11 +1,13 @@
 package com.example.setupformaps
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
@@ -16,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.setupformaps.application.ButtonClickManager
 import com.example.setupformaps.application.Permissions
+import com.example.setupformaps.user.Caretaker
 import com.example.setupformaps.user.Commuter
 import com.example.setupformaps.user.User
 import com.google.android.libraries.navigation.NavigationFragment
@@ -26,22 +29,18 @@ var user : User? = null;
 var buttonClickManager : ButtonClickManager? = null;
 
 lateinit var CONTEXT : Context;
+var currentActivity : Activity? = null;
 
 /**
  * Main Activity that opens on launch of the app.
  * Eventually will contain options for commuter or caretaker.
  * Once a route is finished, the commuter is returned here.
  * */
-class HomePageActivity : AppCompatActivity() {
-
-    private lateinit var navFragment: NavigationFragment
-
+class HomePageActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        CONTEXT = applicationContext;
-        if (user == null) user = Commuter();
         if (buttonClickManager == null) buttonClickManager = ButtonClickManager();
 
         Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this)
@@ -52,14 +51,6 @@ class HomePageActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        /**
-         * assigns button to send the user to map activity
-         */
-        val sendMapButton: Button = findViewById(R.id.map_button_id)
-        sendMapButton.setOnClickListener {
-            val intent = Intent(this, MapsActivity::class.java)
-            startActivity(intent)
-        }
 
 
         /**
@@ -69,14 +60,34 @@ class HomePageActivity : AppCompatActivity() {
          * ie a destination must be set before writing a note
          */
 
+        val sendMapButton: Button = findViewById(R.id.map_button_id)
         val sendPlaceButton: Button = findViewById(R.id.place_button_id)
         val sendNoteButton: Button = findViewById(R.id.note_button_id)
         val sendNavButton: Button = findViewById(R.id.navigation_button_id)
 
+        if (user is Caretaker){
+            sendMapButton.visibility = View.VISIBLE;
+            sendNavButton.visibility = View.GONE;
 
-        setupPlaceButton(sendPlaceButton,sendNoteButton,sendNavButton)
-        setupNoteButton(sendPlaceButton,sendNoteButton,sendNavButton)
-        setupNavButton(sendPlaceButton,sendNoteButton,sendNavButton)
+            sendMapButton.setOnClickListener {
+                startActivity(Intent(this, MapsActivity::class.java))
+            }
+
+            sendNoteButton.setOnClickListener {
+                startActivity(Intent(this, NoteWriteActivity::class.java))
+            }
+
+            sendPlaceButton.setOnClickListener {
+                startActivity(Intent(this, PlacePickerActivity::class.java))
+            }
+        }
+        else{
+            sendMapButton.visibility = View.GONE;
+            sendNavButton.visibility = View.VISIBLE;
+            setupNavButton(sendPlaceButton,sendNoteButton,sendNavButton)
+            setupPlaceButton(sendPlaceButton,sendNoteButton,sendNavButton)
+            setupNoteButton(sendPlaceButton,sendNoteButton,sendNavButton)
+        }
     }
 
 
