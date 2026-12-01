@@ -1,43 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<!-- changed to FragmentContainerView due to project error I encountered-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:map="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <Button
-        android:id="@+id/home_button_id"
-        android:layout_width="155dp"
-        android:layout_height="62dp"
-        map:layout_constraintBottom_toBottomOf="parent"
-        map:layout_constraintStart_toStartOf="parent"
-        android:text="@string/Back_Pairing"
-        tools:layout_editor_absoluteX="16dp"
-        tools:layout_editor_absoluteY="654dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="25dp"/>
-
-    <Button
-        android:id="@+id/note_button_id"
-        android:layout_width="159dp"
-        android:layout_height="64dp"
-        map:layout_constraintBottom_toBottomOf="parent"
-        map:layout_constraintEnd_toEndOf="parent"
-        android:text="@string/Make_Note"
-        tools:layout_editor_absoluteX="236dp"
-        tools:layout_editor_absoluteY="654dp"
-        android:layout_marginEnd="60dp"
-        android:layout_marginBottom="25dp"/>
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:weightSum="100" >
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/map"
         android:name="com.google.android.gms.maps.SupportMapFragment"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        tools:context=".MapsActivity"
-        tools:layout_editor_absoluteX="0dp"
-        tools:layout_editor_absoluteY="151dp" />
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        map:layout_constraintBottom_toBottomOf="parent"
+        map:layout_constraintEnd_toEndOf="parent"
+        map:layout_constraintStart_toStartOf="parent"
+        map:layout_constraintTop_toTopOf="parent"
+        tools:context=".MapsActivity" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/top_guideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        map:layout_constraintGuide_percent="0.1" />
+
+    <Button
+        android:id="@+id/home_button_id"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/main_menu"
+        map:layout_constraintEnd_toStartOf="@+id/note_button_id"
+        map:layout_constraintHeight_percent="0.1"
+        map:layout_constraintHorizontal_chainStyle="spread"
+        map:layout_constraintStart_toStartOf="parent"
+        map:layout_constraintTop_toTopOf="@+id/top_guideline"
+        map:layout_constraintWidth_percent="0.42"
+        android:autoSizeMaxTextSize="30sp"
+        android:autoSizeMinTextSize="20sp"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        />
+
+    <Button
+        android:id="@+id/note_button_id"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:text="@string/Read_Note"
+        map:layout_constraintBottom_toBottomOf="@+id/home_button_id"
+        map:layout_constraintEnd_toEndOf="parent"
+        map:layout_constraintStart_toEndOf="@+id/home_button_id"
+        map:layout_constraintTop_toTopOf="@+id/home_button_id"
+        map:layout_constraintWidth_percent="0.42"
+        android:autoSizeMaxTextSize="30sp"
+        android:autoSizeMinTextSize="20sp"
+        android:autoSizeStepGranularity="1sp"
+        android:autoSizeTextType="uniform"
+        />
+
+
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

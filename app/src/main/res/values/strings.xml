@@ -2,7 +2,7 @@
     <string name="app_name">NoteMap</string>
     <string name="home_page_note_button">Click here</string>
     <string name="send_to_map">View your Location</string>
-    <string name="Back_Pairing">Back to Home</string>
+    <string name="main_menu">Main Menu</string>
     <string name="Make_Note">Make A Note</string>
     <string name="enter_note_here">Enter note here</string>
     <string name="save">Save Note</string>
@@ -13,7 +13,7 @@
     <string name="Read_Note">Read Note</string>
     <string name="saveStorageNote">Use Saved Note</string>
     <string name="noSavedNoteMsg">No Saved Note</string>
-    <string name="returnToNavigation">Return to Navigation</string>
+    <string name="returnToNavigation">Return to Map</string>
     <string name="send_to_main_menu">Begin planning your trip</string>
     <string name="notemap_icon_alt_text">NoteMap Icon</string>
 </resources>

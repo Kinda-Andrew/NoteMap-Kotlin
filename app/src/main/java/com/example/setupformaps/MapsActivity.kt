@@ -53,7 +53,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         //assigns button to send to note activity
         val sendNoteButton: Button = findViewById(R.id.note_button_id)
         sendNoteButton.setOnClickListener {
-            val intent = Intent(this, NoteWriteActivity::class.java)
+            val intent = Intent(this, NoteViewActivity::class.java)
             startActivity(intent)
         }
     }
