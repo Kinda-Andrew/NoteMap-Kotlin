@@ -41,8 +41,6 @@ class HomePageActivity : BaseActivity() {
 
         if (buttonClickManager == null) buttonClickManager = ButtonClickManager();
 
-        Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this)
-
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -90,7 +88,6 @@ class HomePageActivity : BaseActivity() {
 
 
     private fun setupPlaceButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
-
         val placeLauncher = registerForActivityResult(
             StartActivityForResult()
         ) { result: ActivityResult ->

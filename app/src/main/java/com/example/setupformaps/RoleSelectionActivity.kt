@@ -100,8 +100,6 @@ class RoleSelectionActivity : BaseActivity() {
                 );
             }
             else{
-                user = Commuter(pairingCodeDisplay.text.toString());
-
                 NavigationManager.requestTermsAcceptance( //show TOS popup if user hasnt already accepted...
                     this,
                     {
@@ -119,6 +117,7 @@ class RoleSelectionActivity : BaseActivity() {
     private fun tryInitializeSdk(){
         NavigationManager.initializeNavigationSdk (
             {
+                user = Commuter(pairingCodeDisplay.text.toString());
                 startActivity(homePageActivity);
                 continueButton.isEnabled = true;
             },

@@ -7,14 +7,14 @@ import com.example.setupformaps.application.DatabaseManager
 import com.example.setupformaps.currentActivity
 import com.google.android.gms.maps.model.LatLng
 
-class Caretaker(private val code: String) : User() {
+class Caretaker(code: String) : User(code) {
     private var note : String = "";
     private var destinationId : String = "";
     private var route : List<LatLng>? = null;
     private var lastLocation : LatLng? = null;
     init { //sets up the DatabaseManager
         DatabaseManager.initialize(
-            code,
+            this,
             this::onNoteChanged,
             this::onDestinationChanged,
             this::onRouteChanged,

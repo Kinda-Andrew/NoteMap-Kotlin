@@ -1,6 +1,8 @@
 package com.example.setupformaps.application
 
 import android.util.Log
+import com.example.setupformaps.user.Commuter
+import com.example.setupformaps.user.User
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.navigation.RouteSegment
 import com.google.firebase.database.DataSnapshot
@@ -39,23 +41,27 @@ class DatabaseManager{
         /**
          * Sets up the callbacks and key.
          *
-         * @param code The commuter's pairing code. This is used as a key in the database.
+         * @param user The user object (either `Commuter` or `Caretaker`)
          * @param onNoteChanged The function to be called when the `note` field in the database changes
          * @param onDestinationChanged The function to be called when the `destination` field in the database changes
          * @param onRouteChanged The function to be called when the `route` field in the database changes
          * @param onLastLocationChanged The function to be called when the `lastLocation` field in the database changes
          * */
         public fun initialize(
-            code : String,
+            user : User,
             onNoteChanged: ((String?) -> Unit) ?,
             onDestinationChanged: ((String?) -> Unit)?,
             onRouteChanged : ((List<LatLng>?) -> Unit)?,
             onLastLocationChanged : ((LatLng?) -> Unit)?
         ){
-            noteField = ref.child(code).child("note");
-            destinationField = ref.child(code).child("destination")
-            routeField = ref.child(code).child("route")
-            lastLocationField = ref.child(code).child("lastLocation");
+            val codeRef = ref.child(user.pairingCode);
+            if (user is Commuter) codeRef.setValue(true);
+            // make sure the key exists in the database so that the caretaker can connect right away
+
+            noteField = codeRef.child("note");
+            destinationField = codeRef.child("destination")
+            routeField = codeRef.child("route")
+            lastLocationField = codeRef.child("lastLocation");
 
 
             // setup listeners for when data changes

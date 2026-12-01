@@ -19,7 +19,7 @@ import java.util.PriorityQueue
 import org.locationtech.jts.geom.Coordinate
 import util.CoordinateMath
 
-class Commuter(private var shareableCode : String) : User() {
+class Commuter(code : String) : User(code) {
     @Volatile private var lastLocation : LatLng? = null;
     private var locationSnapshots = PriorityQueue<Location> { o1, o2 -> // sorted oldest to newest
         o1.time.compareTo(o2.time)
@@ -35,7 +35,7 @@ class Commuter(private var shareableCode : String) : User() {
 
     init { //sets up the DatabaseManager
         DatabaseManager.initialize(
-            shareableCode,
+            this,
             this::onNoteChanged,
             this::onDestinationChanged,
             null, // The caretaker is not able to change the route. They can do it indirectly by changing `destination` instead.

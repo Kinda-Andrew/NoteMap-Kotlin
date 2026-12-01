@@ -2,7 +2,9 @@ package com.example.setupformaps.user
 
 import com.google.android.gms.maps.model.LatLng
 
-abstract class User {
+abstract class User(code: String) {
+    public var pairingCode = code
+        private set
     public abstract fun getCommuterNote() : String;
     public abstract fun setCommuterNote(note: String);
     public abstract fun getCommuterRoute() : List<LatLng>?;
