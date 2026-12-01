@@ -45,4 +45,8 @@ class NoteWriteActivity : BaseActivity() {
         super.onResume()
         noteInput.setText(user!!.getCommuterNote());
     }
+
+    public fun updateNoteText(text: String){
+        if (!noteInput.hasFocus()) noteInput.setText(text);
+    }
 }

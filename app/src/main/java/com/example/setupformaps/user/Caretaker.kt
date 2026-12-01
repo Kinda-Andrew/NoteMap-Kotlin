@@ -40,7 +40,7 @@ class Caretaker(private val code: String) : User() {
         this.route = route;
 
         if (currentActivity is MapsActivity){
-            // TODO: Draw polyline
+            (currentActivity as MapsActivity).drawRoute(route);
         }
     }
 
@@ -75,7 +75,7 @@ class Caretaker(private val code: String) : User() {
         lastLocation = loc;
 
         if (currentActivity is MapsActivity){
-            // TODO: move a dot on map representing the commuter
+            (currentActivity as MapsActivity).drawLocation(loc);
         }
     }
 }

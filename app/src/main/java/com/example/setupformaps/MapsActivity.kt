@@ -3,7 +3,7 @@ package com.example.setupformaps
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import androidx.appcompat.app.AppCompatActivity
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
@@ -16,6 +16,11 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.setupformaps.application.Permissions
+import com.google.android.gms.maps.model.Circle
+import com.google.android.gms.maps.model.CircleOptions
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.Polyline
+import com.google.android.gms.maps.model.PolylineOptions
 
 /**
  * This activity is responsible for displaying the map,
@@ -24,6 +29,8 @@ import com.example.setupformaps.application.Permissions
 class MapsActivity : BaseActivity(), OnMapReadyCallback {
     public lateinit var mMap: GoogleMap
     private lateinit var binding: ActivityMapsBinding
+    private var polyline : Polyline? = null;
+    private var circle : Circle? = null;
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -90,6 +97,42 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
                     // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
             } //requests commuter location, then moves the camera to that location when it becomes available
         } catch (e: SecurityException){}
+    }
+
+    fun drawRoute(latLngs: List<LatLng>?){
+        polyline?.remove()
+        polyline = null
+
+        if (latLngs == null) return;
+
+        polyline = mMap.addPolyline(
+        PolylineOptions()
+            .addAll(latLngs)
+            .color(Color.BLUE)
+            .width(10f)
+        )
+    }
+
+    fun drawLocation(loc: LatLng?){
+        if (loc == null){
+            if (circle != null){
+                circle?.remove()
+                circle = null;
+            }
+        }
+        else if (circle != null){
+            circle?.center = loc;
+        }
+        else{
+            circle = mMap.addCircle(
+            CircleOptions()
+                .center(loc)
+                .radius(8.0)
+                .fillColor(Color.BLUE)
+                .strokeColor(Color.WHITE)
+                .strokeWidth(3f)
+            )
+        }
     }
 
     companion object{
