@@ -9,7 +9,7 @@
     <string name="send_to_navigation">Begin Route</string>
     <string name="send_to_place">Choose your destination</string>
     <string name="send_to_note">Set a Note Reminder</string>
-    <string name="cancel_button">Cancel Route</string>
+    <string name="end_button">End Route</string>
     <string name="Read_Note">Read Note</string>
     <string name="saveStorageNote">Use Saved Note</string>
     <string name="noSavedNoteMsg">No Saved Note</string>
