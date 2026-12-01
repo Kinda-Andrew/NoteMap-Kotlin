@@ -33,7 +33,6 @@ class Commuter(private var shareableCode : String) : User() {
     private var route : RouteSegment? = null;
 
     private var client =  LocationServices.getFusedLocationProviderClient(CONTEXT);
-    public val navigator = NavigationManager();
 
     init { //sets up the DatabaseManager
         DatabaseManager.initialize(
@@ -120,10 +119,10 @@ class Commuter(private var shareableCode : String) : User() {
      * */
     private fun onDestinationChanged(destinationId: String?){
         this.isRunning = false;
-        navigator.stopNavigation()
+        NavigationManager.stopNavigation()
 
         this.destinationId = destinationId ?: ""; //`null` becomes empty string
-        navigator.calculateRoute(this::onRouteStart, this::onRouteEnd);
+        NavigationManager.calculateRoute(this::onRouteStart, this::onRouteEnd);
     }
 
 

@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.setupformaps.application.DatabaseManager
+import com.example.setupformaps.application.NavigationManager
 import com.example.setupformaps.application.Permissions
 import com.example.setupformaps.user.Caretaker
 import com.example.setupformaps.user.Commuter
@@ -26,6 +27,7 @@ class RoleSelectionActivity : BaseActivity() {
         enableEdgeToEdge()
 
         CONTEXT = applicationContext;
+        APPLICATION = application;
         val homePageActivity = Intent(this, HomePageActivity::class.java);
 
         setContentView(R.layout.activity_role_selection)
@@ -77,6 +79,7 @@ class RoleSelectionActivity : BaseActivity() {
             }
             else{
                 user = Commuter(pairingCodeDisplay.text.toString());
+                NavigationManager.initializeNavigationSdk();
                 startActivity(homePageActivity);
             }
         }

@@ -3,7 +3,7 @@ package com.example.setupformaps
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import com.example.setupformaps.application.NavigationManager
 import com.example.setupformaps.application.Permissions
 import com.example.setupformaps.user.Commuter
 
@@ -17,7 +17,7 @@ class NavigationActivity : BaseActivity() {
         setContentView(R.layout.activity_navigation)
 
         if (Permissions.isEnabled(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            (user!! as Commuter).navigator.initializeNavigationSdk(this);
+            NavigationManager.initializeNavigationFragment(this);
         } else {
             Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION, this)
         } //request permissions, then initialize in callback if granted
@@ -34,7 +34,7 @@ class NavigationActivity : BaseActivity() {
             PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION -> {
                 // If request is canceled, the result arrays are empty.
                 if (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    (user!! as Commuter).navigator.initializeNavigationSdk(this);
+                    NavigationManager.initializeNavigationFragment(this);
                 }
             }
         }

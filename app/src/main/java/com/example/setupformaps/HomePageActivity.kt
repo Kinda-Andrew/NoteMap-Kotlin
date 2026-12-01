@@ -2,6 +2,7 @@ package com.example.setupformaps
 
 import android.Manifest
 import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -30,6 +31,7 @@ var buttonClickManager : ButtonClickManager? = null;
 
 lateinit var CONTEXT : Context;
 var currentActivity : Activity? = null;
+lateinit var APPLICATION : Application;
 
 /**
  * Main Activity that opens on launch of the app.
