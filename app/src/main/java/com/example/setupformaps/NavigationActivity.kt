@@ -202,6 +202,8 @@ class NavigationActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         stopLocationTracking()
+        val context = applicationContext
+        notificationManager.clearNotifications(context)
         mNavigator?.removeRouteChangedListener(routeChangedListener)
         mNavigator?.removeArrivalListener(arrivalListener)
         mNavigator?.stopGuidance()
@@ -456,6 +458,9 @@ class NavigationActivity : AppCompatActivity() {
             mNavigator?.stopGuidance()
 
             val context = applicationContext
+
+            notificationManager.clearNotifications(context)
+
             val packageManager = context.packageManager
             val intent = packageManager.getLaunchIntentForPackage(context.packageName)
             val componentName = intent?.component

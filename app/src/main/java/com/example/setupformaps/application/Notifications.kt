@@ -57,4 +57,9 @@ class Notifications(context: Context) {
 
         NotificationManagerCompat.from(context).notify(notificationId, notification);
     }
+
+    //clears notifications left over from a trip that the user has cancelled
+    fun clearNotifications(context: Context){
+        NotificationManagerCompat.from(context).cancelAll()
+    }
 }
