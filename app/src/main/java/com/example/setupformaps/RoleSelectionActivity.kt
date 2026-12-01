@@ -36,8 +36,8 @@ class RoleSelectionActivity : BaseActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this)
 
+        Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this)
 
         val radioGroup = findViewById<RadioGroup>(R.id.roleRadioGroup)
 
@@ -83,13 +83,20 @@ class RoleSelectionActivity : BaseActivity() {
             }
             else{
                 user = Commuter(pairingCodeDisplay.text.toString());
-                NavigationManager.initializeNavigationSdk (
+
+                NavigationManager.requestTermsAcceptance(
+                    this,
                     {
-                        startActivity(homePageActivity);
-                        continueButton.isEnabled = true;
-                    },
-                    {
-                        continueButton.isEnabled = true;
+                        termsAccepted ->
+                        NavigationManager.initializeNavigationSdk (
+                            {
+                                startActivity(homePageActivity);
+                                continueButton.isEnabled = true;
+                            },
+                            {
+                                continueButton.isEnabled = true;
+                            }
+                        )
                     }
                 )
             }

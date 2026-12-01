@@ -2,10 +2,10 @@ package com.example.setupformaps.application
 
 import android.util.Log
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import com.example.setupformaps.APPLICATION
 import com.example.setupformaps.CONTEXT
 import com.example.setupformaps.NavigationActivity
-import com.example.setupformaps.user
 import com.google.android.datatransport.BuildConfig
 import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
@@ -19,6 +19,35 @@ class NavigationManager {
     companion object {
         private var mNavigator: Navigator? = null
         private val mRoutingOptions: RoutingOptions = RoutingOptions().travelMode(RoutingOptions.TravelMode.WALKING);
+
+
+        /**
+         * Checks if the user as accepted the Navigation API's terms of service.
+         * */
+        public fun isTermsAccepted(): Boolean {
+            return NavigationApi.areTermsAccepted(APPLICATION);
+        }
+
+        /**
+         * Opens the Navigation SDK's Terms of Service popup.
+         *
+         * @param onResult The function to be called given the result of the user's acceptance
+         * */
+        public fun requestTermsAcceptance(activity: AppCompatActivity, onResult: (Boolean) -> Unit) {
+            if (isTermsAccepted()) {
+                onResult(true);
+                return;
+            }
+
+            NavigationApi.showTermsAndConditionsDialog(
+                activity,
+                null,
+                null,
+                NavigationApi.OnTermsResponseListener { accepted ->
+                    onResult(accepted)
+                }
+            )
+        }
 
         /**
          * Starts the Navigation SDK and sets the camera to follow the device's location.
@@ -65,6 +94,8 @@ class NavigationManager {
 
                             else -> displayMessage("Error loading Navigation SDK: $errorCode")
                         }
+
+                        onFailure();
                     }
                 })
         }
