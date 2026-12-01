@@ -164,6 +164,22 @@ class DatabaseManager{
                 )
             );
         }
+        public fun getLastLocation(func: (LatLng?) -> Unit){
+            lastLocationField.addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(data: DataSnapshot) {
+                    val lat = data.child("lat").value as Double?;
+                    val lng = data.child("lng").value as Double?;
+                    if (lat != null && lng != null) {
+                        func(LatLng(lat,lng));
+                    }
+                    else func(null);
+
+                    Log.d("DatabaseDebug", "retrieved location!");
+                }
+
+                override fun onCancelled(error: DatabaseError) {}
+            })
+        }
         private val URL = "https://notemap-database-default-rtdb.firebaseio.com/";
 
         private var ref = FirebaseDatabase.getInstance(URL).reference;

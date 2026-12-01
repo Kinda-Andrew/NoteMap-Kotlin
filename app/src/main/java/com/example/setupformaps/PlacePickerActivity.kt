@@ -21,7 +21,6 @@ import com.google.android.libraries.places.widget.PlaceAutocompleteActivity
 
 /** An activity to launch PlaceAutocomplete from Places SDK and fetch the selected Place. */
 class PlacePickerActivity : BaseActivity() {
-
     private val autocompleteLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val data = result.data
@@ -46,7 +45,6 @@ class PlacePickerActivity : BaseActivity() {
                             .addOnSuccessListener { response ->
                                 setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
                                 user!!.setCommuterDestinationId(response.place.id!!);
-                                Log.d("testing??", "place id: " + response.place.id);
                                 finish()
                             }
                             .addOnFailureListener { exception ->

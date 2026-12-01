@@ -32,7 +32,9 @@ class Caretaker(private val code: String) : User() {
         if (note != null) this.note = note;
         else this.note = "";
 
-        if (currentActivity is NoteWriteActivity) (currentActivity as NoteWriteActivity).updateNoteText(this.note);
+        if (currentActivity is NoteWriteActivity) {
+            (currentActivity as NoteWriteActivity).updateNoteText(this.note);
+        }
     }
 
 
@@ -52,7 +54,7 @@ class Caretaker(private val code: String) : User() {
         return lastLocation;
     }
     override fun getCommuterLocation(func: (LatLng?) -> Unit) {
-        func(lastLocation); // i dont think we need this anywhere
+        DatabaseManager.getLastLocation(func);
     }
 
     override fun setCommuterDestinationId(destinationId: String) {

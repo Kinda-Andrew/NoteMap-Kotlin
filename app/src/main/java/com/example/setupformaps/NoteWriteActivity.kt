@@ -1,11 +1,9 @@
 package com.example.setupformaps
 
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
@@ -33,8 +31,6 @@ class NoteWriteActivity : BaseActivity() {
 
         val saveNote: Button = findViewById(R.id.saveNote)
         saveNote.setOnClickListener {
-            Log.i("Main Activity", "destroy note")
-
             user!!.setCommuterNote(noteInput.getText().toString());
             setResult(RESULT_OK)
             finish()
@@ -47,6 +43,6 @@ class NoteWriteActivity : BaseActivity() {
     }
 
     public fun updateNoteText(text: String){
-        if (!noteInput.hasFocus()) noteInput.setText(text);
+        if (!noteInput.hasFocus()) noteInput.setText(text); //dont set text while the user is editing it
     }
 }

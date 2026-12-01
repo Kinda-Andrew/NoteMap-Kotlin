@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -20,6 +21,7 @@ import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
+import kotlin.math.pow
 
 /**
  * This activity is responsible for displaying the map,
@@ -74,14 +76,29 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
         mMap.uiSettings.isZoomControlsEnabled = true; // here for navigational ease, adds the + and - options onto the bottom right of the map
+
+        mMap.setOnCameraMoveListener {
+            circle?.radius = getCircleRadius();
+        } //scale the circle when zoom
+
         tryShowUserOnMap();
     }
 
+    /**
+     * Requests commuter location, then moves the camera to that location when it becomes available.
+     * Also draws a dot on the map at the location.
+     * */
     fun tryShowUserOnMap(){
         user!!.getCommuterLocation { pos ->
-            if (pos != null)  mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f))
-                // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
-        } //requests commuter location, then moves the camera to that location when it becomes available
+            if (pos != null) {
+                mMap.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(pos, 16f)
+                )
+
+                drawLocation(pos);
+            }
+        // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
+        }
     }
 
     fun drawRoute(latLngs: List<LatLng>?){
@@ -93,12 +110,14 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
         polyline = mMap.addPolyline(
         PolylineOptions()
             .addAll(latLngs)
+            .zIndex(1f)
             .color(Color.BLUE)
             .width(10f)
         )
     }
 
     fun drawLocation(loc: LatLng?){
+        Log.d("MapsActivityDebug", "drawing location");
         if (loc == null){
             if (circle != null){
                 circle?.remove()
@@ -112,11 +131,16 @@ class MapsActivity : BaseActivity(), OnMapReadyCallback {
             circle = mMap.addCircle(
             CircleOptions()
                 .center(loc)
-                .radius(8.0)
+                .zIndex(2f)
+                .radius(getCircleRadius())
                 .fillColor(Color.BLUE)
                 .strokeColor(Color.WHITE)
                 .strokeWidth(3f)
             )
         }
+    }
+
+    private fun getCircleRadius() : Double{
+        return 20 * ((2.0).pow(15.0 - mMap.cameraPosition.zoom));
     }
 }
