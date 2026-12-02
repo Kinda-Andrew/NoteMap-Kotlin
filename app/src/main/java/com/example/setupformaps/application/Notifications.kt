@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat.getString
 import com.example.setupformaps.NavigationActivity
 import com.example.setupformaps.R
 import com.example.setupformaps.application.Constants
@@ -19,19 +20,12 @@ class Notifications(context: Context) {
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel =
-                NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID, Constants.NOTIFICATION_CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(getString(context,R.string.notification_channel_id), getString(context,R.string.notification_channel_name), NotificationManager.IMPORTANCE_HIGH)
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
         }
     }
 
-    fun requestLocationPermission(){
-
-    }
-
-    fun requestNotificationPermission(){
-
-    }
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     fun sendNotification(title: String, message: String, context: Context, notificationId : Int) {
@@ -53,7 +47,7 @@ class Notifications(context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, getString(context,R.string.notification_channel_id))
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(message)

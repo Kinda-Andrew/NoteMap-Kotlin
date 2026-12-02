@@ -2,11 +2,7 @@ package com.example.setupformaps.application
 
 object Constants {
 
-        //notification constants
-        public const val NOTIFICATION_CHANNEL_ID = "all_notifications"
-        public const val NOTIFICATION_CHANNEL_NAME = "All Notifications"
-        public const val NOTIFICATION_TITLE = "NoteMap"
-
+    //notification constants
     //different ids means different notifications
     //if a notification sends twice with the same id,
     //the second one replaces the first
@@ -15,13 +11,15 @@ object Constants {
         const val NOTIFICATION_ARRIVAL_ID = 3
 
 
-    const val UPDATE_LOOP_FREQUENCY_MS = 5000L
+    const val UPDATE_LOOP_FREQUENCY_MS = 2000L
 
     //idle user constants
     //in milliseconds, so 1000 = 1s, 60000 = 1min
+    //how long a user has to walk IDLE_RADIUS_M before receiving a notification
     const val IDLE_TIMEOUT_MS = 5000
 
     //in meters
+    //how far a user must walk before the idle timeout resets to 0
     const val IDLE_RADIUS_M = 15
 
 

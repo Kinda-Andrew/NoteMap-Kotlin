@@ -137,7 +137,7 @@ class NavigationActivity : AppCompatActivity() {
 
             if (event.isFinalDestination) {
                 val context = applicationContext
-                notificationManager.sendNotification(Constants.NOTIFICATION_TITLE, getString((R.string.arrival_notification))
+                notificationManager.sendNotification(getString(R.string.app_name), getString((R.string.arrival_notification))
                     ,context, Constants.NOTIFICATION_ARRIVAL_ID )
 
                 // remove listener, so arrival only fires once if the user clicks on

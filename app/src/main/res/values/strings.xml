@@ -17,6 +17,11 @@
     <string name="send_to_main_menu">Begin planning your trip</string>
     <string name="notemap_icon_alt_text">NoteMap Icon</string>
 
+    <string name="notification_channel_name">All Notifications</string>
+    <string name="notification_channel_id">all_notifications</string>
+
+
+
     <string name="permissionsMessage">This app needs both location permissions to create a route
     for you, and notification permissions to keep you on track. These can be disabled at any time in
     settings, although the app may not function as intended without them</string>
