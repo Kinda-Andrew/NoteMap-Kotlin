@@ -2,14 +2,12 @@ package com.example.setupformaps
 
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat.enableEdgeToEdge
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
 
@@ -18,13 +16,21 @@ import java.io.File
 /**
  * Simple activity, allows user to write and save a note to
  * remind themselves where they are going.
- *
+ * Notes are also archived by time, and if there is a saved note,
+ * it is displayed to the user as an option to reuse
+ * Note input is not required
  * The note input is saved to the user object attribute: commuterNote
  * */
 class NoteWriteActivity : AppCompatActivity() {
-    lateinit var noteInput: EditText;
-    lateinit var storedNoteView: TextView;
+    lateinit var noteInput: EditText
+    lateinit var storedNoteView: TextView
 
+    /**
+     * Sets up the screen, containing a text field the user can write in and a button
+     * to save the text. Below it, a note is displayed from archive if one exists. It
+     * also has a relevant button attached, that uses the saved note instead.
+     * Clicking on either button returns to MainMenuActivity
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -39,14 +45,12 @@ class NoteWriteActivity : AppCompatActivity() {
         storedNoteView = findViewById(R.id.storedNote)
 
         val context = applicationContext
-
         storedNoteView.text = getMostRecentNote(context)
-
 
         val saveNote: Button = findViewById(R.id.saveNote)
         saveNote.setOnClickListener {
 
-            user!!.setCommuterNote(noteInput.getText().toString());
+            user!!.setCommuterNote(noteInput.getText().toString())
             saveNoteToArchive(context,noteInput.getText().toString())
 
             setResult(RESULT_OK)
@@ -56,19 +60,22 @@ class NoteWriteActivity : AppCompatActivity() {
         val saveStorageNote: Button = findViewById(R.id.saveStorageNote)
         saveStorageNote.setOnClickListener {
 
-
             val note = getMostRecentNote(context)
             saveNoteToArchive(context,note)
-            user!!.setCommuterNote(note);
+            user!!.setCommuterNote(note)
 
             setResult(RESULT_OK)
             finish()
         }
     }
 
+    /**
+     * sets the user and saved note, in case the user leaves the app or revisits
+     * this activity before it is destroyed
+     */
     override fun onResume() {
         super.onResume()
-        noteInput.setText(user!!.getCommuterNote());
+        noteInput.setText(user!!.getCommuterNote())
 
         val context = applicationContext
         val note = getMostRecentNote(context)
@@ -76,7 +83,10 @@ class NoteWriteActivity : AppCompatActivity() {
 
     }
 
-
+    /**
+     * saves a note to an archive, with the file name
+     * as the timestamp of when the note was written
+     */
     fun saveNoteToArchive(context: Context, note: String) {
         // check if a folder called "notes" exists
         val notesDir = File(context.filesDir, "notes")
@@ -91,6 +101,10 @@ class NoteWriteActivity : AppCompatActivity() {
         file.writeText(note)
     }
 
+    /**
+     * returns the most recent note from the archive if it exists
+     * otherwise, returns "No Saved Note"
+     */
     fun getMostRecentNote(context: Context): String {
         val notesDir = File(context.filesDir, "notes")
 
