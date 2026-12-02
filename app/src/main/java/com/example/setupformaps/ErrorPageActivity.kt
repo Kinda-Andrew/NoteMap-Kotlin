@@ -41,11 +41,11 @@ class ErrorPageActivity : AppCompatActivity() {
         }
 
 
-        var resetButton : Button = findViewById(R.id.resetApp)
+        val resetButton : Button = findViewById(R.id.resetApp)
 
         resetButton.setOnClickListener {
             val context = applicationContext
-            var notificationManager = Notifications(context)
+            val notificationManager = Notifications(context)
 
             notificationManager.clearNotifications(context)
 
