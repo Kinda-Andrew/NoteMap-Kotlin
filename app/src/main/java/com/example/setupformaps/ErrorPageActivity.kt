@@ -32,6 +32,7 @@ class ErrorPageActivity : AppCompatActivity() {
 
         val errorTextDisplay : TextView = findViewById(R.id.errorMessage)
 
+        //if no error message was included, print misc error message
         if(errorMsg == null){
             errorTextDisplay.text = getString(R.string.misc_error)
         }
