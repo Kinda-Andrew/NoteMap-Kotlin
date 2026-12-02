@@ -1,25 +1,21 @@
 package com.example.setupformaps
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-
-
 import android.content.Intent
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.IntentCompat
-//import com.example.navigationapidemo.EdgeToEdgeUtil.EdgeToEdgeMarginConfig
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.widget.PlaceAutocomplete
 import com.google.android.libraries.places.widget.PlaceAutocompleteActivity
 
-/** An activity to launch PlaceAutocomplete from Places SDK and fetch the selected Place. */
+/** An activity to launch PlaceAutocomplete from Places SDK and fetch the selected Place.
+ *  A place id and name are returned to the activity that started PlacePickerActivity,
+ *  which is always MainMenuActivity
+ */
 class PlacePickerActivity : AppCompatActivity() {
 
     private val autocompleteLauncher =
@@ -80,25 +76,8 @@ class PlacePickerActivity : AppCompatActivity() {
         // Initialize the SDK
         Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
 
-        // Create a new PlacesClient instance
-        val placesClient = Places.createClient(this)
-
-
-        // Margins are only set if the edge-to-edge mode is enabled, it's enabled by default for Android
-        // V+ devices.
-        // No margins are set for pre-Android V devices.
-    //    EdgeToEdgeUtil.setMarginForEdgeToEdgeSupport(
-    //        listOf(EdgeToEdgeMarginConfig(view = findViewById(R.id.layout_container)))
-   //     )
-
         if (!Places.isInitialized()) {
             Log.e(TAG, "Places SDK is not initialized; check that MAPS_API_KEY is configured.")
-            Toast.makeText(
-                this,
-                "Places SDK is not initialized. Check your MAPS_API_KEY configuration.",
-                Toast.LENGTH_LONG,
-            )
-                .show()
             setResult(RESULT_CANCELED)
             finish()
             return

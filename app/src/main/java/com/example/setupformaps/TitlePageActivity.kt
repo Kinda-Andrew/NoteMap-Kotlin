@@ -3,17 +3,16 @@ package com.example.setupformaps
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.core.content.ContextCompat
 
+/**
+ * displays the first screen the user will see when opening the app,
+ * consisting of the app name, icon, and continue button
+ * A few other activities also direct here when restarting the app
+ */
 class TitlePageActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,13 +24,11 @@ class TitlePageActivity : AppCompatActivity() {
             insets
         }
 
-        var context = applicationContext;
-
-        //not sure if i need this. will keep it for nowww
-        val mainMenuTitle : TextView = findViewById(R.id.MainMenuTitle)
-
-        val sendMainMenuButton: Button = findViewById(R.id.sendToMainMenu)
-        sendMainMenuButton.setOnClickListener {
+        /**
+         * sets the button to send to the permission activity
+         */
+        val sendPermissionButton: Button = findViewById(R.id.sendToMainMenu)
+        sendPermissionButton.setOnClickListener {
             val intent = Intent(this, PermissionReminderActivity::class.java)
             startActivity(intent)
         }
