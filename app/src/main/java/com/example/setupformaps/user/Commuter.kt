@@ -2,31 +2,20 @@ package com.example.setupformaps.user
 
 import android.Manifest
 import android.content.Context
-import android.location.Location
 import androidx.annotation.RequiresPermission
-import com.example.setupformaps.application.Notifications
-import com.example.setupformaps.user
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.model.LatLng
-import java.util.PriorityQueue
-import org.locationtech.jts.geom.Coordinate
 
 class Commuter(context: Context) : User() {
 
 
-    private var client =  LocationServices.getFusedLocationProviderClient(context);
-    @Volatile private var lastLocation : LatLng? = null;
-    private var locationSnapshots = PriorityQueue<Location> { o1, o2 -> // sorted oldest to newest
-        o1.time.compareTo(o2.time)
-    } // Snapshots older than `IDLE_TIMEOUT` should be discarded using `poll()`
-
+    private var client =  LocationServices.getFusedLocationProviderClient(context)
+    @Volatile private var lastLocation : LatLng? = null
     private var destinationId : String = ""
 
     private var destinationName : String = ""
-
-    private var shareableCode : String = "";
-     private var note : String = "";
+     private var note : String = ""
 
 
     override fun getCommuterNote(): String { return note; }
@@ -49,7 +38,7 @@ class Commuter(context: Context) : User() {
      * @return The commuter's last known location
      * */
     override fun getCommuterLocation(): LatLng? {
-        return lastLocation;
+        return lastLocation
     }
 
     /**
@@ -67,7 +56,7 @@ class Commuter(context: Context) : User() {
             location ->
                 if (location == null) func(null)
                 else func(LatLng(location.latitude, location.longitude))
-        };
+        }
     }
 
 
