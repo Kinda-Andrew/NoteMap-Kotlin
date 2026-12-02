@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.setupformaps"
-        minSdk = 24
+        minSdk = 27
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
