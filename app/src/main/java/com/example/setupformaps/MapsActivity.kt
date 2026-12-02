@@ -7,33 +7,36 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresPermission
+import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.example.setupformaps.databinding.ActivityMapsBinding
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowCompat.enableEdgeToEdge
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.setupformaps.application.Permissions
-import com.example.setupformaps.user.Commuter
 
 /**
  * This activity is responsible for displaying the map,
- * as well as routing the user to note input and destination input.
+ * as well as giving the option to view the users note,
+ * and a button to return to MainMenuActivity
  * */
 class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
-    public lateinit var mMap: GoogleMap
+    lateinit var mMap: GoogleMap
     private lateinit var binding: ActivityMapsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        WindowCompat.getInsetsController(window, window.decorView).apply { //hide the navigation bar at the bottom of the screen
-            hide(WindowInsetsCompat.Type.navigationBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
+        WindowCompat.getInsetsController(window, window.decorView)
+            .apply { //hide the navigation bar at the bottom of the screen
+                hide(WindowInsetsCompat.Type.navigationBars())
+                systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
 
         binding = ActivityMapsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -69,29 +72,53 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
      */
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
-        mMap.uiSettings.isZoomControlsEnabled = true; // here for navigational ease, adds the + and - options onto the bottom right of the map
+        // here for navigational ease, adds the + and - options onto the bottom right of the map
+        mMap.uiSettings.isZoomControlsEnabled = true
 
-        var context = applicationContext
-        if (Permissions.request(Manifest.permission.ACCESS_FINE_LOCATION, Permissions.MAP_STARTUP_REQUEST_CODE, this,context)) tryShowUserOnMap();
+        val context = applicationContext
+        if (Permissions.request(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Permissions.MAP_STARTUP_REQUEST_CODE,
+                this, context
+            )
+        ) tryShowUserOnMap()
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray){
-        super.onRequestPermissionsResult(requestCode,  permissions, grantResults) //optional
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults) //optional
 
-        if (requestCode == Permissions.MAP_STARTUP_REQUEST_CODE){
-            if (grantResults[0] == PackageManager.PERMISSION_GRANTED){
-                tryShowUserOnMap();
+
+                if (ActivityCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) != PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
+                        this,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    //no permission, send to error activity
+                  //  return
+                }
+                else{
+                    //permissions granted, safe to continue
+                    tryShowUserOnMap()
+                }
             }
-        }
-    }
 
-    fun tryShowUserOnMap(){
-        try {
-            mMap.isMyLocationEnabled = true //enables the blue dot on the map that shows the user's location. If permissions are not enabled, this will throw an exception
-            user!!.getCommuterLocation { pos ->
-                if (pos != null)  mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f))
-                    // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
-            } //requests commuter location, then moves the camera to that location when it becomes available
-        } catch (e: SecurityException){}
+
+
+    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
+    fun tryShowUserOnMap() {
+
+        mMap.isMyLocationEnabled =
+            true //enables the blue dot on the map that shows the user's location. If permissions are not enabled, this will throw an exception
+        user!!.getCommuterLocation { pos ->
+            if (pos != null) mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f))
+            // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
+        } //requests commuter location, then moves the camera to that location when it becomes available
     }
 }

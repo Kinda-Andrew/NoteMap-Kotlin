@@ -105,21 +105,12 @@ class PermissionReminderActivity : AppCompatActivity() {
             //all permissions necessary received
         } else {
             //send to error activity
-            displayErrorActivity(getString(R.string.general_missing_perms_error))
+            val context = applicationContext
+            displayErrorActivity(getString(R.string.general_missing_perms_error),context)
         }
     }
 
-    /**
-     * send the user to the error activity, along with an error message
-     * @param errorMessage the message to display to the user in ErrorActivity
-     */
-    private fun displayErrorActivity(errorMessage: String) {
-        val intent = Intent(this, ErrorPageActivity::class.java).apply {
-            putExtra("ERROR_MESSAGE", errorMessage)
-        }
-        startActivity(intent)
-        finish()
-    }
+
 }
 
 

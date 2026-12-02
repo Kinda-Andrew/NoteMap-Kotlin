@@ -7,8 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import java.io.File
 
+/**
+ * displays the user's note, and a button to return to either navigation or map
+ */
 class NoteViewActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,7 +25,7 @@ class NoteViewActivity : AppCompatActivity() {
         val storedNote: TextView = findViewById(R.id.storedNote)
 
 
-        storedNote.text = user!!.getCommuterNote();
+        storedNote.text = user!!.getCommuterNote()
 
         val returnToNavButton: Button = findViewById(R.id.returnToNav)
         returnToNavButton.setOnClickListener {
@@ -33,10 +35,14 @@ class NoteViewActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * writes the saved note to screen, in case the user revisits the activity
+     * before it is destroyed
+     */
     override fun onResume() {
         super.onResume()
         val storedNote: TextView = findViewById(R.id.storedNote)
-        storedNote.text = user!!.getCommuterNote();
+        storedNote.text = user!!.getCommuterNote()
 
 
     }
