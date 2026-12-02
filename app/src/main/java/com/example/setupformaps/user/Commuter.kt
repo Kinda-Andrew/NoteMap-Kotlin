@@ -5,14 +5,12 @@ import android.content.Context
 import android.location.Location
 import androidx.annotation.RequiresPermission
 import com.example.setupformaps.application.Notifications
-import com.example.setupformaps.location.Route
 import com.example.setupformaps.user
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.model.LatLng
 import java.util.PriorityQueue
 import org.locationtech.jts.geom.Coordinate
-import util.CoordinateMath
 
 class Commuter(context: Context) : User() {
     private val UPDATE_FREQUENCY = 1000L; // milliseconds

@@ -16,4 +16,47 @@
     <string name="returnToNavigation">Return to Map</string>
     <string name="send_to_main_menu">Begin planning your trip</string>
     <string name="notemap_icon_alt_text">NoteMap Icon</string>
+
+    <string name="idle_notification">You haven\'t made much progress.
+        Need a reminder of where you were going?</string>
+
+    <string name="deviation_notification">You\'ve deviated from your route.
+        Need a reminder of where you were going?</string>
+
+    <string name="arrival_notification">You\'ve reached the end of your route.
+        Ready to end your session?</string>
+
+    <string name="misc_error"> Something went wrong. Please try again in a few moments </string>
+
+    <string name="nav_network_error">Error starting navigation: Network error. Please connect
+     to the internet and try again</string>
+
+    <string name="nav_route_error">Error starting navigation: No route found.
+        Please try a different destination</string>
+
+    <string name="nav_cancel_error">Error starting navigation: Route canceled.
+        Please try a different destination</string>
+
+    <string name="nav_timeout_error">Error starting navigation: Routing timed out.
+        Please try again, or try a different destination</string>
+
+    <string name="nav_misc_error">Error starting navigation.
+        Please try again, or try a different destination</string>
+
+    <string name="api_not_auth_error">Error loading Navigation SDK: Your API key is
+        invalid or not authorized to use the Navigation SDK.</string>
+
+    <string name="api_terms_error">Error loading Navigation SDK: User did not accept
+        the Navigation Terms of Use. Please accept and try again</string>
+
+    <string name="api_network_error">Error loading Navigation SDK: Network error. Please connect
+    to the internet and try again</string>
+
+    <string name="api_location_perms_error">Error loading Navigation SDK: Location permission
+        is missing. Please enable location permissions in settings and retry</string>
+
+    <string name="api_misc_error">Error loading Navigation SDK. Please retry in a few moments</string>
+
+
+
 </resources>

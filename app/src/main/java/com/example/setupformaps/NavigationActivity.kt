@@ -83,9 +83,9 @@ class NavigationActivity : AppCompatActivity() {
         }
         //notify user of route deviation
         else{
-            Log.i("NavActivity", "route deviation detected. route changed listener")
             val context = applicationContext;
-            notificationManager.sendNotification("NoteMap","You've deviated from your route. Need a reminder of where you were going?"
+            notificationManager.sendNotification(getString(R.string.app_name)
+                ,getString(R.string.deviation_notification)
                 ,context, Constants.NOTIFICATION_DEVIATION_ID )
 
         }
@@ -102,8 +102,8 @@ class NavigationActivity : AppCompatActivity() {
             if (isUserIdle(current) && !userArrived) {
                 if (!hasSentIdleNotification || repeatIdleNotification){
                     notificationManager.sendNotification(
-                        "NoteMap",
-                        "You haven't made much progress. Need a reminder of where you were going?",
+                        getString(R.string.app_name),
+                        getString(R.string.idle_notification),
                         applicationContext,
                         Constants.NOTIFICATION_IDLE_ID
                     )
@@ -137,7 +137,7 @@ class NavigationActivity : AppCompatActivity() {
 
             if (event.isFinalDestination) {
                 val context = applicationContext
-                notificationManager.sendNotification(Constants.NOTIFICATION_TITLE,"You've reached the end of your route. Ready to end your session?"
+                notificationManager.sendNotification(Constants.NOTIFICATION_TITLE, getString((R.string.arrival_notification))
                     ,context, Constants.NOTIFICATION_ARRIVAL_ID )
 
                 // remove listener, so arrival only fires once if the user clicks on
@@ -239,9 +239,7 @@ class NavigationActivity : AppCompatActivity() {
         }
 
         if (!mLocationPermissionGranted) {
-            displayMessage(
-                "Error loading Navigation SDK: " + "The user has not granted location permission."
-            )
+            displayErrorActivity(getString(R.string.api_location_perms_error))
             return
         }
 
@@ -255,7 +253,6 @@ class NavigationActivity : AppCompatActivity() {
                 //it again here for some reason.
                 @SuppressLint("MissingPermission")
                 public override fun onNavigatorReady(navigator: Navigator) {
-                    displayMessage("Navigator ready.")
                     mNavigator = navigator
                     mNavFragment =
                         supportFragmentManager.findFragmentById(R.id.navigation_fragment) as NavigationFragment?
@@ -293,22 +290,20 @@ class NavigationActivity : AppCompatActivity() {
                  */
                 public override fun onError(@NavigationApi.ErrorCode errorCode: Int) {
                     when (errorCode) {
-                        NavigationApi.ErrorCode.NOT_AUTHORIZED -> displayMessage(
-                            "Error loading Navigation SDK: Your API key is "
-                                    + "invalid or not authorized to use the Navigation SDK."
+                        NavigationApi.ErrorCode.NOT_AUTHORIZED -> displayErrorActivity(
+                            getString(R.string.api_not_auth_error)
                         )
 
-                        NavigationApi.ErrorCode.TERMS_NOT_ACCEPTED -> displayMessage(
-                            "Error loading Navigation SDK: User did not accept "
-                                    + "the Navigation Terms of Use."
+                        NavigationApi.ErrorCode.TERMS_NOT_ACCEPTED -> displayErrorActivity(
+                            getString(R.string.api_terms_error)
                         )
 
-                        NavigationApi.ErrorCode.NETWORK_ERROR -> displayMessage("Error loading Navigation SDK: Network error.")
-                        NavigationApi.ErrorCode.LOCATION_PERMISSION_MISSING -> displayMessage(
-                            "Error loading Navigation SDK: Location permission " + "is missing."
+                        NavigationApi.ErrorCode.NETWORK_ERROR -> displayErrorActivity( getString(R.string.api_network_error))
+                        NavigationApi.ErrorCode.LOCATION_PERMISSION_MISSING -> displayErrorActivity(
+                            getString(R.string.api_location_perms_error)
                         )
 
-                        else -> displayMessage("Error loading Navigation SDK: $errorCode")
+                        else -> displayErrorActivity( getString(R.string.api_misc_error))
                     }
                 }
             })
@@ -323,7 +318,7 @@ class NavigationActivity : AppCompatActivity() {
         try {
             destination = Waypoint.builder().setPlaceIdString(placeId).build()
         } catch (e: Waypoint.UnsupportedPlaceIdException) {
-            displayMessage("Error starting navigation: Place ID is not supported.")
+            displayErrorActivity(getString(R.string.nav_route_error))
             return
         }
 
@@ -379,11 +374,15 @@ class NavigationActivity : AppCompatActivity() {
                     */
                 }
 
-                Navigator.RouteStatus.NO_ROUTE_FOUND -> displayMessage("Error starting navigation: No route found.")
-                Navigator.RouteStatus.NETWORK_ERROR -> displayMessage("Error starting navigation: Network error.")
-                Navigator.RouteStatus.ROUTE_CANCELED -> displayMessage("Error starting navigation: Route canceled.")
-                Navigator.RouteStatus.ROUTING_TIMEOUT -> displayMessage("Error starting navigation: Routing timed out.")
-                else -> displayMessage("Error starting navigation: ${routeDescription.routeStatus}")
+
+
+
+
+                Navigator.RouteStatus.NO_ROUTE_FOUND -> displayErrorActivity(getString(R.string.nav_route_error))
+                Navigator.RouteStatus.NETWORK_ERROR -> displayErrorActivity(getString(R.string.nav_network_error))
+                Navigator.RouteStatus.ROUTE_CANCELED -> displayErrorActivity(getString(R.string.nav_cancel_error))
+                Navigator.RouteStatus.ROUTING_TIMEOUT -> displayErrorActivity(getString(R.string.nav_timeout_error))
+                else -> displayErrorActivity(getString(R.string.nav_misc_error))
             }
         }
     }
@@ -392,7 +391,7 @@ class NavigationActivity : AppCompatActivity() {
     private fun startLocationTracking() {
         val locationRequest = LocationRequest.Builder(
             Priority.PRIORITY_HIGH_ACCURACY,
-            2000L // Check every 2 seconds
+            Constants.UPDATE_LOOP_FREQUENCY_MS // Check every 2 seconds
         ).build()
 
         fusedLocationClient.requestLocationUpdates(
@@ -429,9 +428,21 @@ class NavigationActivity : AppCompatActivity() {
      *
      * @param errorMessage The message to display.
      */
-    private fun displayMessage(errorMessage: String) {
-        Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
-        Log.d(TAG, errorMessage)
+    private fun displayErrorActivity(errorMessage: String) {
+
+        val intent = Intent(this, ErrorPageActivity::class.java).apply {
+            putExtra("ERROR_MESSAGE", errorMessage)
+        }
+
+        stopLocationTracking()
+        mNavigator?.removeRouteChangedListener(routeChangedListener)
+        mNavigator?.removeArrivalListener(arrivalListener)
+        mNavigator?.stopGuidance()
+
+
+        startActivity(intent)
+
+        finish()
     }
 
     fun setupNoteButton(sendNoteButton: Button) {

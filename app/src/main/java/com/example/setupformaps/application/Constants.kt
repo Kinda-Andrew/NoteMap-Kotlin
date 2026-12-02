@@ -15,6 +15,8 @@ object Constants {
         const val NOTIFICATION_ARRIVAL_ID = 3
 
 
+    const val UPDATE_LOOP_FREQUENCY_MS = 5000L
+
     //idle user constants
     //in milliseconds, so 1000 = 1s, 60000 = 1min
     const val IDLE_TIMEOUT_MS = 5000
