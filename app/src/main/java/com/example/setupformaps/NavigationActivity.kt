@@ -7,18 +7,14 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
 import android.os.Looper
-import android.util.Log
 import android.widget.Button
-import android.widget.CompoundButton
-import android.widget.Toast
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import com.example.setupformaps.application.Constants
 import com.example.setupformaps.application.Notifications
+import com.example.setupformaps.application.Permissions
+import com.example.setupformaps.user.Commuter
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -26,7 +22,6 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.navigation.ArrivalEvent
 import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
@@ -35,7 +30,6 @@ import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
 import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
-import kotlin.compareTo
 
 
 /**
@@ -47,75 +41,72 @@ class NavigationActivity : AppCompatActivity() {
     private var mNavFragment: NavigationFragment? = null
     private var mRoutingOptions: RoutingOptions? = null
 
-    private var mLocationPermissionGranted = false
-
     private var destinationId: String = ""
 
-    private lateinit var notificationManager : Notifications
+    private lateinit var notificationManager: Notifications
 
     // Location & Deviation tracking state
     private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private var activeRoutePoints: List<LatLng> = emptyList()
 
-    private var isInitialRoute = true
+    private val commuter: Commuter get() = user as Commuter
 
     private var anchorLocation: Location? = null
-    private var hasSentIdleNotification = false
-
     private var userArrived = false
+
+
+    //backups
+    private var lastIdleNotificationMs = 0L
+    private var lastDeviationNotificationMs = 0L
 
 
     /**
      * callback that is triggered whenever the user's route changes, most likely because
      * of route deviation (but also something like road closures)
      */
+
     @SuppressLint("MissingPermission")
     private val routeChangedListener = Navigator.RouteChangedListener {
+        val navigator = mNavigator ?: return@RouteChangedListener
 
         //suppresses notification if navigation isn't running yet
-        if (!mNavigator?.isGuidanceRunning!! || mNavigator?.routeSegments.isNullOrEmpty()) {
+        if (!navigator.isGuidanceRunning || navigator.routeSegments.isNullOrEmpty()) {
             return@RouteChangedListener
         }
-        //suppresses notification when route is first generated
-        else if (isInitialRoute) {
-            isInitialRoute = false
-            return@RouteChangedListener
-        }
-        //notify user of route deviation
-        else{
-            val context = applicationContext;
-            notificationManager.sendNotification(getString(R.string.app_name)
-                ,getString(R.string.deviation_notification)
-                ,context, Constants.NOTIFICATION_DEVIATION_ID )
 
-        }
+        commuter.publishRoute(navigator.currentRouteSegment)
     }
 
     private val locationCallback = object : LocationCallback() {
         @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
         override fun onLocationResult(result: LocationResult) {
-
             val current = result.lastLocation ?: return
-            val currentTime = System.currentTimeMillis()
-            var repeatIdleNotification = (currentTime-lastNotificationTimeMs)> Constants.IDLE_TIMEOUT_MS
+            if (userArrived) return
 
-            if (isUserIdle(current) && !userArrived) {
-                if (!hasSentIdleNotification || repeatIdleNotification){
-                    notificationManager.sendNotification(
-                        getString(R.string.app_name),
-                        getString(R.string.idle_notification),
-                        applicationContext,
-                        Constants.NOTIFICATION_IDLE_ID
-                    )
-                    hasSentIdleNotification = true
-                    lastNotificationTimeMs = System.currentTimeMillis()
-                }
-            } else {
-                hasSentIdleNotification = false
+            commuter.updateLocation(current)
+            val now = System.currentTimeMillis()
+
+            if (commuter.distanceFromRoute() > Constants.DEVIATION_DISTANCE_M &&
+                now - lastDeviationNotificationMs >= Constants.DEVIATION_REPEAT_MS
+            ) {
+                notificationManager.sendNotification(
+                    getString(R.string.app_name),
+                    getString(R.string.deviation_notification),
+                    applicationContext,
+                    Constants.NOTIFICATION_DEVIATION_ID
+                )
+                lastDeviationNotificationMs = now
+            }
+
+            if (isUserIdle(current) && now - lastIdleNotificationMs >= Constants.IDLE_REPEAT_MS) {
+                notificationManager.sendNotification(
+                    getString(R.string.app_name),
+                    getString(R.string.idle_notification),
+                    applicationContext,
+                    Constants.NOTIFICATION_IDLE_ID
+                )
+                lastIdleNotificationMs = now
             }
         }
-
-
     }
 
     fun isUserIdle(current: Location): Boolean {
@@ -126,26 +117,21 @@ class NavigationActivity : AppCompatActivity() {
             return false
         }
 
+
         // User has stayed within IDLE_RADIUS of anchor; check how long
         val idleDurationMs = System.currentTimeMillis() - anchor.time
         return idleDurationMs >= Constants.IDLE_TIMEOUT_MS
     }
 
     private val arrivalListener = object : Navigator.ArrivalListener {
-        @SuppressLint("MissingPermission")
         override fun onArrival(event: ArrivalEvent) {
-
             if (event.isFinalDestination) {
-                val context = applicationContext
-                notificationManager.sendNotification(Constants.NOTIFICATION_TITLE, getString((R.string.arrival_notification))
-                    ,context, Constants.NOTIFICATION_ARRIVAL_ID )
-
-                // remove listener, so arrival only fires once if the user clicks on
-                //the notification
-                mNavigator?.removeArrivalListener(this)
-
-                //disable idle notifications
                 userArrived = true
+                commuter.clearRoute()
+                stopLocationTracking()
+                mNavigator?.removeArrivalListener(this)
+                startActivity(Intent(this@NavigationActivity, ArrivalActivity::class.java))
+                finish()
             }
         }
     }
@@ -154,64 +140,46 @@ class NavigationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_navigation)
 
-        //set the timer for idle notifications, incase of
-        //revisitng the activity from a notification
-        lastNotificationTimeMs = System.currentTimeMillis()
-
-        //set destinationId. Defaults to computer history museum for now
-     //   destinationId = intent.getStringExtra("destinationId")?: "ChIJm7NJkla3j4AR8vR-HWRxgOo";
-        destinationId = "ChIJm7NJkla3j4AR8vR-HWRxgOo";
-
-        intent?.getStringExtra("PLACE_ID")?.let {
-            destinationId = it
-        }
-
-        // Initialize the Navigation SDK.
-        initializeNavigationSdk()
-
-        //initialize tracker for route deviation
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        notificationManager = Notifications(applicationContext)
 
-        var context = applicationContext
-        notificationManager = Notifications(context)
+
+        // no longer placeholder which is 15 hours away
+        destinationId = user?.getCommuterDestinationId().orEmpty()
 
         val cancelRouteButton: Button = findViewById(R.id.cancel_button_id)
         setupCancelRouteButton(cancelRouteButton)
         val sendNoteButton: Button = findViewById(R.id.note_button_id)
-        setupNoteButton((sendNoteButton))
+        setupNoteButton(sendNoteButton)
 
+        if (destinationId.isEmpty()) {
+            displayErrorActivity(getString(R.string.nav_route_error))
+            return
+        }
 
-
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-
-        //set the timer for idle notifications, in case of
-        //revisitng the activity from a notification
-        lastNotificationTimeMs = System.currentTimeMillis()
-
-        val newPlaceId = intent.getStringExtra("PLACE_ID")
-        if (!newPlaceId.isNullOrEmpty()) {
-            destinationId = newPlaceId
-            if (mNavigator != null) {
-                navigateToPlace(destinationId, mRoutingOptions)
-            }
+        if (Permissions.isEnabled(Manifest.permission.ACCESS_FINE_LOCATION, applicationContext)) {
+            initializeNavigationSdk()
+        } else {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION
+            )
         }
     }
 
     override fun onDestroy() {
         stopLocationTracking()
-        val context = applicationContext
-        notificationManager.clearNotifications(context)
+        commuter.clearRoute()
+
+
+        notificationManager.clearNotifications(applicationContext)
         mNavigator?.removeRouteChangedListener(routeChangedListener)
         mNavigator?.removeArrivalListener(arrivalListener)
         mNavigator?.stopGuidance()
+        mNavigator?.clearDestinations()
         super.onDestroy()
-        //dont restart app here, should be done elsewhere, ie on a end route button
     }
-
 
 
     /**
@@ -219,75 +187,31 @@ class NavigationActivity : AppCompatActivity() {
      * navigateToPlace() method when the navigator is ready.
      */
     private fun initializeNavigationSdk() {
-        /*
-     * Request location permission, so that we can get the location of the
-     * device. The result of the permission request is handled by a callback,
-     * onRequestPermissionsResult.
-     */
-        if (ContextCompat.checkSelfPermission(
-                this.applicationContext, Manifest.permission.ACCESS_FINE_LOCATION
-            )
-            == PackageManager.PERMISSION_GRANTED
-        ) {
-            mLocationPermissionGranted = true
-        } else {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf<String>(Manifest.permission.ACCESS_FINE_LOCATION),
-                PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION
-            )
-        }
-
-        if (!mLocationPermissionGranted) {
-            displayErrorActivity(getString(R.string.api_location_perms_error))
-            return
-        }
-
-        // Get a navigator.
         NavigationApi.getNavigator(
             this,
             object : NavigationApi.NavigatorListener {
-                /** Sets up the navigation UI when the navigator is ready for use.  */
-
-                //suppressing for now. The initializeNavigationSdk() guarantees permissions, but it wants
-                //it again here for some reason.
                 @SuppressLint("MissingPermission")
                 public override fun onNavigatorReady(navigator: Navigator) {
                     mNavigator = navigator
                     mNavFragment =
                         supportFragmentManager.findFragmentById(R.id.navigation_fragment) as NavigationFragment?
 
-                    // Set the camera to follow the device location with 'TILTED' driving view.
                     mNavFragment?.getMapAsync { googleMap ->
-                        googleMap.followMyLocation(
-                            CameraPerspective.TILTED
-
-                        )
-                        //removes compass ui button from google maps
+                        googleMap.followMyLocation(CameraPerspective.TILTED)
                         googleMap.uiSettings.isCompassEnabled = false
                     }
 
-                    //remove report button from navigation sdk
                     mNavFragment?.setReportIncidentButtonEnabled(false)
 
-
-                    // Set the travel mode (DRIVING, WALKING, CYCLING, or TWO_WHEELER).
                     mRoutingOptions = RoutingOptions()
                     mRoutingOptions?.travelMode(RoutingOptions.TravelMode.WALKING)
 
                     mNavigator?.addRouteChangedListener(routeChangedListener)
                     mNavigator?.addArrivalListener(arrivalListener)
 
-
-                    // Navigate to a place, specified by Place ID.
                     navigateToPlace(destinationId, mRoutingOptions)
                 }
 
-                /**
-                 * Handles errors from the Navigation SDK.
-                 *
-                 * @param errorCode The error code returned by the navigator.
-                 */
                 public override fun onError(@NavigationApi.ErrorCode errorCode: Int) {
                     when (errorCode) {
                         NavigationApi.ErrorCode.NOT_AUTHORIZED -> displayErrorActivity(
@@ -298,21 +222,20 @@ class NavigationActivity : AppCompatActivity() {
                             getString(R.string.api_terms_error)
                         )
 
-                        NavigationApi.ErrorCode.NETWORK_ERROR -> displayErrorActivity( getString(R.string.api_network_error))
+                        NavigationApi.ErrorCode.NETWORK_ERROR -> displayErrorActivity(
+                            getString(R.string.api_network_error)
+                        )
+
                         NavigationApi.ErrorCode.LOCATION_PERMISSION_MISSING -> displayErrorActivity(
                             getString(R.string.api_location_perms_error)
                         )
 
-                        else -> displayErrorActivity( getString(R.string.api_misc_error))
+                        else -> displayErrorActivity(getString(R.string.api_misc_error))
                     }
                 }
             })
     }
 
-    /**
-     * Requests directions from the user's current location to a specific place (provided by the
-     * Google Places API).
-     */
     private fun navigateToPlace(placeId: String?, travelMode: RoutingOptions?) {
         val destination: Waypoint?
         try {
@@ -322,65 +245,47 @@ class NavigationActivity : AppCompatActivity() {
             return
         }
 
-        //reset navigator partially, in case of user clicking on
-        //a notification and resuming the activity
         mNavigator?.stopGuidance()
         mNavigator?.simulator?.unsetUserLocation()
 
-        // Create a future to await the result of the asynchronous navigator task.
         mNavigator?.setDestination(destination, travelMode) @RequiresPermission(
             allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION]
         ) { routeDescription ->
             when (routeDescription.routeStatus) {
                 Navigator.RouteStatus.OK -> {
-                    // Hide the toolbar to maximize the navigation UI.
+
                     actionBar?.hide()
 
-                    // disable voice audio guidance
                     val silentSettings = AudioGuidanceSettings.Builder()
                         .setGuidanceMode(AudioGuidanceSettings.GuidanceMode.SILENT)
                         .setVolumeLevel(AudioGuidanceSettings.VolumeLevel.NORMAL)
                         .build()
 
+
                     mNavigator?.setAudioGuidanceSettings(silentSettings)
 
-
-
-                    // simulate vehicle progress along the route
+                    if (BuildConfig.DEBUG && Constants.USE_SIMULATOR) {
                         mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
                             SimulationOptions().speedMultiplier(20f)
                         )
+                    }
 
-                    // start turn-by-turn guidance along the current route.
                     mNavigator!!.startGuidance()
+
+                    commuter.setRoute(mNavigator?.currentRouteSegment)
 
                     try {
                         startLocationTracking()
+                    } catch (e: SecurityException) {
                     }
-                    catch (e : SecurityException){
-                        //do something, shouldnt have location permissions denied at this point
-                        //but i guess its mandatory.
-                    }
-
-                    //simulate deviation notification at the beginning of the route
-
-                    /*
-                    mNavigator?.simulator?.setUserLocation(LatLng(
-                         37.421, -122.076
-                    ))
-                    mNavigator?.simulator?.setUserLocation(LatLng(
-                         37.44, -122.079
-                    ))
-                    */
                 }
 
-
-
-
-
                 Navigator.RouteStatus.NO_ROUTE_FOUND -> displayErrorActivity(getString(R.string.nav_route_error))
+
+
                 Navigator.RouteStatus.NETWORK_ERROR -> displayErrorActivity(getString(R.string.nav_network_error))
                 Navigator.RouteStatus.ROUTE_CANCELED -> displayErrorActivity(getString(R.string.nav_cancel_error))
+
                 Navigator.RouteStatus.ROUTING_TIMEOUT -> displayErrorActivity(getString(R.string.nav_timeout_error))
                 else -> displayErrorActivity(getString(R.string.nav_misc_error))
             }
@@ -412,24 +317,17 @@ class NavigationActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        mLocationPermissionGranted = false
-        when (requestCode) {
-            PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION -> {
-                // If request is canceled, the result arrays are empty.
-                if (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    mLocationPermissionGranted = true
-                }
+        if (requestCode == PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION) {
+            // If request is canceled, the result arrays are empty.
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                initializeNavigationSdk()
+            } else {
+                displayErrorActivity(getString(R.string.api_location_perms_error))
             }
         }
     }
 
-    /**
-     * Shows a message on screen and in the log. Used when something goes wrong.
-     *
-     * @param errorMessage The message to display.
-     */
     private fun displayErrorActivity(errorMessage: String) {
-
         val intent = Intent(this, ErrorPageActivity::class.java).apply {
             putExtra("ERROR_MESSAGE", errorMessage)
         }
@@ -438,7 +336,6 @@ class NavigationActivity : AppCompatActivity() {
         mNavigator?.removeRouteChangedListener(routeChangedListener)
         mNavigator?.removeArrivalListener(arrivalListener)
         mNavigator?.stopGuidance()
-
 
         startActivity(intent)
 
@@ -452,12 +349,10 @@ class NavigationActivity : AppCompatActivity() {
         }
     }
 
-    fun setupCancelRouteButton(cancelRouteButton: Button){
+    fun setupCancelRouteButton(cancelRouteButton: Button) {
         cancelRouteButton.setOnClickListener {
-            //are you sure popup?
-            //then destroy everything
-            //this is where we stop tracking users location!!
             stopLocationTracking()
+            commuter.clearRoute()
             mNavigator?.removeRouteChangedListener(routeChangedListener)
             mNavigator?.removeArrivalListener(arrivalListener)
             mNavigator?.stopGuidance()
@@ -476,11 +371,6 @@ class NavigationActivity : AppCompatActivity() {
     }
 
     companion object {
-        private val TAG: String = NavigationActivity::class.java.getSimpleName()
-
-        private var lastNotificationTimeMs: Long = 0
-
-        // Set fields for requesting location permission.
         private const val PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 1
     }
 }

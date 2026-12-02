@@ -1,0 +1,185 @@
+package com.example.setupformaps.application
+
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.libraries.navigation.RouteSegment
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
+
+/**
+ * This class is used to manage the database. Data is stored in the following format:
+ *
+ * "PAIRING_CODE": {
+ *   "note": "note for commuter",
+ *   "destination": "place ID",
+ *   "route": {
+ *      0: {
+ *          "lat": Double,
+ *          "lng": Double
+ *      }, ...
+ *   },
+ *   "lastLocation": {
+ *     "lat": Double,
+ *     "lng": Double
+ *   }
+ * }
+ *
+ * Intended usage:
+ *  - `note` can be set by both the caretaker and commuter
+ *  - `destination` can be set by both the caretaker and commuter; the caretaker can use this to indirectly set the route
+ *  - `route` is calculated and written by the commuter and read by the caretaker
+ *  - `lastLocation` is set by the commuter and read by the caretaker
+ * */
+class DatabaseManager{
+    companion object{
+        /**
+         * Sets up the callbacks and key.
+         *
+         * @param code The commuter's pairing code. This is used as a key in the database.
+         * @param onNoteChanged The function to be called when the `note` field in the database changes
+         * @param onDestinationChanged The function to be called when the `destination` field in the database changes
+         * @param onRouteChanged The function to be called when the `route` field in the database changes
+         * @param onLastLocationChanged The function to be called when the `lastLocation` field in the database changes
+         * */
+        public fun initialize(
+            code : String,
+            onNoteChanged: ((String?) -> Unit) ?,
+            onDestinationChanged: ((String?) -> Unit)?,
+            onRouteChanged : ((List<LatLng>?) -> Unit)?,
+            onLastLocationChanged : ((LatLng?) -> Unit)?
+        ){
+            if (::noteField.isInitialized) {
+                noteListener?.let { noteField.removeEventListener(it) }
+                destinationListener?.let { destinationField.removeEventListener(it) }
+                routeListener?.let { routeField.removeEventListener(it) }
+                locationListener?.let { lastLocationField.removeEventListener(it) }
+            }
+            ref = FirebaseDatabase.getInstance(URL).reference.child(code);
+            noteField = ref.child("note");
+            destinationField = ref.child("destination")
+            routeField = ref.child("route")
+            lastLocationField = ref.child("lastLocation");
+
+
+            // setup listeners for when data changes
+            // for most of these im currently assuming there is no malformed data
+
+            noteListener?.let { noteField.removeEventListener(it) } //remove previously registered listener
+            noteListener = null;
+            if (onNoteChanged != null) {
+                noteListener = object : ValueEventListener {
+                    override fun onDataChange(data: DataSnapshot) {
+                        onNoteChanged((data.value as String?));
+                    }
+
+                    override fun onCancelled(e: DatabaseError) {}
+                }
+
+                noteField.addValueEventListener(noteListener!!); //register listener on `note` field
+            }
+
+            destinationListener?.let { destinationField.removeEventListener(it) }
+            destinationListener = null;
+            if (onDestinationChanged != null) {
+                destinationListener = object : ValueEventListener {
+                    override fun onDataChange(data: DataSnapshot) {
+                        onDestinationChanged((data.value as String?));
+                    }
+
+                    override fun onCancelled(e: DatabaseError) {}
+                }
+
+                destinationField.addValueEventListener(destinationListener!!);
+            }
+
+            routeListener?.let { routeField.removeEventListener(it) }
+            routeListener = null;
+            if (onRouteChanged != null) {
+                routeListener = object : ValueEventListener {
+                    override fun onDataChange(data: DataSnapshot) {
+                        var list : ArrayList<LatLng> = ArrayList();
+                        for (latLng in data.children) {
+                            val lat = (latLng.child("lat").value as? Number)?.toDouble()
+                            val lng = (latLng.child("lng").value as? Number)?.toDouble()
+                            if (lat != null && lng != null) {
+                                list.add(LatLng(lat, lng));
+                            }
+                            else{
+                                onRouteChanged(null); //found malformed data
+                                return;
+                            }
+                        }
+
+                        onRouteChanged(list);
+                    }
+
+                    override fun onCancelled(e: DatabaseError) {}
+                }
+
+                routeField.addValueEventListener(routeListener!!)
+            }
+
+            locationListener?.let { lastLocationField.removeEventListener(it) }
+            locationListener = null;
+            if (onLastLocationChanged != null) {
+                locationListener = object : ValueEventListener {
+                    override fun onDataChange(data: DataSnapshot) {
+                        val lat = (data.child("lat").value as? Number)?.toDouble()
+                        val lng = (data.child("lng").value as? Number)?.toDouble()
+                        if (lat != null && lng != null) {
+                            onLastLocationChanged(
+                                LatLng(lat, lng)
+                            );
+                        }
+                        else onLastLocationChanged(null);
+                    }
+
+                    override fun onCancelled(e: DatabaseError) {}
+                }
+
+                lastLocationField.addValueEventListener(locationListener!!)
+            }
+        }
+
+        public fun setNote(note: String?){
+            noteField.setValue(note);
+        }
+
+        public fun setDestination(placeID: String?){
+            destinationField.setValue(placeID)
+        }
+
+        public fun setRoute(route : RouteSegment?){
+            if (route != null) {
+                routeField.setValue(route.latLngs.map {
+                    mapOf("lat" to it.latitude, "lng" to it.longitude)
+                })
+            }
+            else routeField.setValue(null);
+        }
+
+        public fun setLastLocation(loc : LatLng?){
+            if (loc == null) lastLocationField.setValue(null);
+            else lastLocationField.setValue(
+                mapOf(
+                    "lat" to loc.latitude,
+                    "lng" to loc.longitude
+                )
+            );
+        }
+        private val URL = "https://notemap-database-default-rtdb.firebaseio.com/";
+
+        private lateinit var ref : DatabaseReference;
+        private lateinit var noteField : DatabaseReference;
+        private lateinit var destinationField : DatabaseReference;
+        private lateinit var routeField : DatabaseReference;
+        private lateinit var lastLocationField : DatabaseReference;
+
+        private var noteListener: ValueEventListener? = null;
+        private var destinationListener: ValueEventListener? = null;
+        private var routeListener: ValueEventListener? = null;
+        private var locationListener: ValueEventListener? = null;
+    }
+}

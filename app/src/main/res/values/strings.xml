@@ -57,6 +57,13 @@
 
     <string name="api_misc_error">Error loading Navigation SDK. Please retry in a few moments</string>
 
-
+    <string name="arrived_title">You have arrived</string>
+    <string name="arrived_destination_label">Destination:</string>
+    <string name="arrived_note_label">Your note:</string>
+    <string name="no_destination_name">Unknown destination</string>
+    <string name="no_note_saved">No note saved yet.</string>
+    <string name="saved_note_label">Saved note:</string>
+    <string name="note_saved">Note saved</string>
+    <string name="return_to_navigation_button">Return to navigation</string>
 
 </resources>

@@ -41,7 +41,7 @@ class MainMenuActivity : AppCompatActivity() {
         /**
          * create Commuter object, which stores the users note and destination
          */
-        if (user == null) user = Commuter(this);
+        if (user == null) user = Commuter(applicationContext);
         if (buttonClickManager == null) buttonClickManager = ButtonClickManager();
 
         var context = applicationContext;
