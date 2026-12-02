@@ -28,6 +28,7 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.navigation.ArrivalEvent
+import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
 import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
@@ -349,6 +350,15 @@ class NavigationActivity : AppCompatActivity() {
                         .build()
                     mNavigator?.setAudioGuidanceSettings(audioSettings)
                     */
+
+                    val silentSettings = AudioGuidanceSettings.Builder()
+                        .setGuidanceMode(AudioGuidanceSettings.GuidanceMode.SILENT)
+                        .setVolumeLevel(AudioGuidanceSettings.VolumeLevel.NORMAL)
+                 //       .setVibrationEnabled(false)
+                //        .setBluetoothAudioEnabled(false)
+                        .build()
+
+                    mNavigator?.setAudioGuidanceSettings(silentSettings)
 
                     // Simulate vehicle progress along the route for demo/debug builds.
 
