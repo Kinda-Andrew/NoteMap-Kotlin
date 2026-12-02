@@ -27,8 +27,6 @@ class TitlePageActivity : AppCompatActivity() {
 
         var context = applicationContext;
 
-        askNotificationPermission()
-
         //not sure if i need this. will keep it for nowww
         val mainMenuTitle : TextView = findViewById(R.id.MainMenuTitle)
 
@@ -39,40 +37,4 @@ class TitlePageActivity : AppCompatActivity() {
         }
 
     }
-
-    private fun askNotificationPermission() {
-        // Runtime permission is only required for Android 13 (API 33) and above
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            when {
-                // Check if permission is already granted
-                ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED -> {
-                    // Permission already granted
-                }
-
-                // Show an educational UI explaining why you need the permission
-                shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> {
-                    // Display an AlertDialog or Snackbar explaining the benefit,
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-
-                // Directly ask for the permission
-                else -> {
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
-        }
-    }
-
-    private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        if (isGranted) {
-            // Permission granted: You can post notifications
-        } else {
-            // Permission denied: Inform user or gracefully degrade features
-        }
-    }
-}
+ }

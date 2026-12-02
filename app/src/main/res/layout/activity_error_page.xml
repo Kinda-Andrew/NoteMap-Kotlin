@@ -28,7 +28,7 @@
         android:layout_height="0dp"
         android:layout_weight="30"
         android:textSize="50sp"
-        android:text="@string/main_menu" />
+        android:text="@string/continueString" />
 
 
 

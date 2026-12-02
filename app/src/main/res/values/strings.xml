@@ -23,6 +23,9 @@
 
     <string name="continueString">Continue</string>
 
+    <string name="general_missing_perms_error">Either notification or location permissions are disabled
+    for this app. Please enable them in settings to continue</string>
+
     <string name="idle_notification">You haven\'t made much progress.
         Need a reminder of where you were going?</string>
 
