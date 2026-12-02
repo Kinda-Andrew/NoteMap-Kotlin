@@ -34,7 +34,7 @@ class TitlePageActivity : AppCompatActivity() {
 
         val sendMainMenuButton: Button = findViewById(R.id.sendToMainMenu)
         sendMainMenuButton.setOnClickListener {
-            val intent = Intent(this, MainMenuActivity::class.java)
+            val intent = Intent(this, PermissionReminderActivity::class.java)
             startActivity(intent)
         }
 

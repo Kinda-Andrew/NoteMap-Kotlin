@@ -26,7 +26,7 @@
         <activity
             android:name=".MainMenuActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize"></activity>
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".NoteWriteActivity"
             android:exported="false"
@@ -55,6 +55,10 @@
         </activity>
         <activity
             android:name=".ErrorPageActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".PermissionReminderActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

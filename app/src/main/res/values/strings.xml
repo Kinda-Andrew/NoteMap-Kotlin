@@ -17,6 +17,12 @@
     <string name="send_to_main_menu">Begin planning your trip</string>
     <string name="notemap_icon_alt_text">NoteMap Icon</string>
 
+    <string name="permissionsMessage">This app needs both location permissions to create a route
+    for you, and notification permissions to keep you on track. These can be disabled at any time in
+    settings, although the app may not function as intended without them</string>
+
+    <string name="continueString">Continue</string>
+
     <string name="idle_notification">You haven\'t made much progress.
         Need a reminder of where you were going?</string>
 
@@ -56,7 +62,6 @@
         is missing. Please enable location permissions in settings and retry</string>
 
     <string name="api_misc_error">Error loading Navigation SDK. Please retry in a few moments</string>
-
 
 
 </resources>

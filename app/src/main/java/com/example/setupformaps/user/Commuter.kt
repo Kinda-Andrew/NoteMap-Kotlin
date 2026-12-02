@@ -13,11 +13,7 @@ import java.util.PriorityQueue
 import org.locationtech.jts.geom.Coordinate
 
 class Commuter(context: Context) : User() {
-    private val UPDATE_FREQUENCY = 1000L; // milliseconds
-    private val IDLE_TIMEOUT = 10; // seconds
-    private val IDLE_RADIUS = 25; // meters
-    private val DEVIATION_DISTANCE = 25; // meters
-    private val DEVIATION_NOTIFICATION_FREQUENCY = 10; //seconds
+
 
     private var client =  LocationServices.getFusedLocationProviderClient(context);
     @Volatile private var lastLocation : LatLng? = null;
