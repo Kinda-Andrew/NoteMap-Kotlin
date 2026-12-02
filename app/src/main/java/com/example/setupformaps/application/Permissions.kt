@@ -6,6 +6,10 @@ import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
+/**
+ * consistent way to check and request permissions, as a safety measure in case the
+ * user turns off location or notification permissions while using the app
+ */
 class Permissions {
     companion object {
         const val MAP_STARTUP_REQUEST_CODE = 1
