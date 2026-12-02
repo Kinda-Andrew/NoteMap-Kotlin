@@ -25,6 +25,14 @@ class Notifications(context: Context) {
         }
     }
 
+    fun requestLocationPermission(){
+
+    }
+
+    fun requestNotificationPermission(){
+
+    }
+
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     fun sendNotification(title: String, message: String, context: Context, notificationId : Int) {
 
@@ -62,4 +70,5 @@ class Notifications(context: Context) {
     fun clearNotifications(context: Context){
         NotificationManagerCompat.from(context).cancelAll()
     }
+
 }

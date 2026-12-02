@@ -341,40 +341,22 @@ class NavigationActivity : AppCompatActivity() {
                     // Hide the toolbar to maximize the navigation UI.
                     actionBar?.hide()
 
-                    // Enable voice audio guidance (through the device speaker).
-                    /*
-                    val audioSettings = AudioGuidanceSettings.builder()
-                        .setGuidanceMode(
-                            AudioGuidanceSettings.GuidanceMode.VOICE_ALERTS_AND_GUIDANCE
-                        )
-                        .build()
-                    mNavigator?.setAudioGuidanceSettings(audioSettings)
-                    */
-
+                    // disable voice audio guidance
                     val silentSettings = AudioGuidanceSettings.Builder()
                         .setGuidanceMode(AudioGuidanceSettings.GuidanceMode.SILENT)
                         .setVolumeLevel(AudioGuidanceSettings.VolumeLevel.NORMAL)
-                 //       .setVibrationEnabled(false)
-                //        .setBluetoothAudioEnabled(false)
                         .build()
 
                     mNavigator?.setAudioGuidanceSettings(silentSettings)
 
-                    // Simulate vehicle progress along the route for demo/debug builds.
 
+
+                    // simulate vehicle progress along the route
                         mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
                             SimulationOptions().speedMultiplier(20f)
                         )
 
-
-                    /*
-                    mNavigator?.simulator?.setUserLocation(LatLng(
-                      37.421806, -122.076620
-                    ))
-                    */
-
-
-                    // Start turn-by-turn guidance along the current route.
+                    // start turn-by-turn guidance along the current route.
                     mNavigator!!.startGuidance()
 
                     try {
@@ -385,14 +367,16 @@ class NavigationActivity : AppCompatActivity() {
                         //but i guess its mandatory.
                     }
 
-/*
+                    //simulate deviation notification at the beginning of the route
+
+                    /*
                     mNavigator?.simulator?.setUserLocation(LatLng(
-                        37.421, -122.076
+                         37.421, -122.076
                     ))
                     mNavigator?.simulator?.setUserLocation(LatLng(
-                        37.44, -122.079
+                         37.44, -122.079
                     ))
-*/
+                    */
                 }
 
                 Navigator.RouteStatus.NO_ROUTE_FOUND -> displayMessage("Error starting navigation: No route found.")

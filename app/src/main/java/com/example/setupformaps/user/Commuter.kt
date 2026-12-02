@@ -32,15 +32,13 @@ class Commuter(context: Context) : User() {
     private var destinationName : String = ""
 
     private var shareableCode : String = "";
-    @Volatile private var note : String = "";
-    private var route : Route? = null;
+     private var note : String = "";
 
 
     override fun getCommuterNote(): String { return note; }
 
     override fun setCommuterNote(note: String) { this.note = note; }
 
-    override fun getCommuterRoute(): Route? { return route; }
 
     override fun setCommuterDestinationId(destinationId: String) { this.destinationId = destinationId; }
 
@@ -78,105 +76,5 @@ class Commuter(context: Context) : User() {
         };
     }
 
-    @Volatile private var isRunning = false; //keeps update loop thread alive
-    /**
-     * Starts the commuter's update loop.
-     *
-     * This function should be called when a route is started.
-     * */
-    public fun onRouteStart(){
-        isRunning = true;
-        Thread{
-            try {
-                runUpdateLoop()
-            }
-            catch (e: SecurityException){}
-        }.start()
-    }
-
-    /**
-     * Sets `route` to `null`.
-     * Stops the commuter's update loop.
-     *
-     * This function should be called when the route is finished.
-     * */
-    public fun onRouteEnd(){
-        this.isRunning = false; //kills the thread
-        this.route = null; // `route` COULD be used as the condition instead, but the caller might accidentally stop the update loop by setting it to null
-    }
-
-    /**
-     * The update loop does the following tasks every `UPDATE_FREQUENCY` milliseconds:
-     *  - Remove all snapshots older than `IDLE_TIMEOUT` from `locationSnapshots`
-     *  - Send user a notification every `IDLE_TIMEOUT` seconds if they are idle
-     *  - Request a location snapshot (updates `locationSnapshots` and `lastLocation` on success)
-     *
-     * (This is meant to be called from another thread while a route is active)
-     * */
-    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
-    private fun runUpdateLoop(){
-       /*
-        val idleNotifications = Notifications("idle", "idle");
-        var idleNotificationTimestamp = System.currentTimeMillis();
-        val deviationNotifications = Notifications("deviation", "deviation");
-        var deviationNotificationTimestamp = idleNotificationTimestamp;
-        while (isRunning) {
-            val time = System.currentTimeMillis();
-            synchronized(locationSnapshots){ // locations are added asynchronously so there may be race conditions (however unlikely because the thread sleeps for a whole second)
-                while (!locationSnapshots.isEmpty() && locationSnapshots.peek()!!.time < time - IDLE_TIMEOUT*1000){
-                    locationSnapshots.poll()
-                }
-            }
-
-            if (time - idleNotificationTimestamp >= IDLE_TIMEOUT*1000 && isUserIdle()){
-                try {
-                    idleNotifications.sendNotification("You are idle.", user!!.getCommuterNote());
-                } catch (e: SecurityException) {}
-                idleNotificationTimestamp = time; // notify every `IDLE_TIMEOUT` seconds
-            }
-
-            if (time - deviationNotificationTimestamp >= DEVIATION_NOTIFICATION_FREQUENCY*1000 && distanceFromRoute() > DEVIATION_DISTANCE){
-                try {
-                    deviationNotifications.sendNotification("You're going the wrong way!", "Please return to the route.");
-                } catch (e: SecurityException) {}
-                deviationNotificationTimestamp = time; // notify every `DEVIATION_NOTIFICATION_FREQUENCY` seconds
-            }
-
-            client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).addOnSuccessListener { location ->
-                if (location == null) return@addOnSuccessListener
-                lastLocation = LatLng(location.latitude, location.longitude)
-                synchronized(locationSnapshots){
-                    locationSnapshots.add(location)
-                }
-            }
-
-            Thread.sleep(UPDATE_FREQUENCY);
-        }
-        */
-
-    }
-
-    /**
-     * Checks if the user is idle.
-     *
-     * This function converts all `Location` entries in `locationSnapshots` into Cartesian coordinates
-     * using `lastLocation` as a reference point, then calculates the smallest circle bounding these
-     * coordinates. The circle's radius is compared with `IDLE_RADIUS` to decide if the user is idle.
-     *
-     * @return true if the user is idle, false otherwise
-     * */
-        private fun isUserIdle() : Boolean{ //can be made public if needed elsewhere
-            if (lastLocation == null) return false;
-            val reference = lastLocation!!;
-            var coordinates : Array<Coordinate?>;
-            synchronized(locationSnapshots){
-                coordinates = Array<Coordinate?>(locationSnapshots.size) { null }
-                for ((i, location) in locationSnapshots.withIndex()) {
-                    coordinates[i] = CoordinateMath.toCoordinate(LatLng(location.latitude, location.longitude), reference); //convert to Cartesian coordinates
-                }
-            }
-
-            return CoordinateMath.minBoundingCircleRadius(coordinates as Array<Coordinate>) <= IDLE_RADIUS;
-        }
 
  }
