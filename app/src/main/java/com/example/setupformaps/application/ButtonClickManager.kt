@@ -1,17 +1,15 @@
 package com.example.setupformaps.application
 
 import android.animation.ObjectAnimator
-import android.app.Activity.RESULT_OK
-import android.content.Intent
 import android.widget.Button
-import androidx.activity.result.ActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
-import com.example.setupformaps.PlacePickerActivity
 import com.example.setupformaps.R
-import com.example.setupformaps.buttonClickManager
-import com.example.setupformaps.user
-import com.google.android.libraries.places.api.model.Place
 
+/**
+ * ButtonClickManager is only used in MainMenuActivity, where more complicated
+ * button behavior is needed.
+ * Buttons are enabled or disabled based on  noteEntered and destinationEntered
+ * and their colors are adjusted as well
+ */
 class ButtonClickManager {
 
     /**
@@ -31,10 +29,13 @@ class ButtonClickManager {
 
     /**
      * checks which tasks have been done already
-     * ie the user should not be able to click on navigation before setting a
-     * destination. When a button is clicked, it will check if it is allowed to be clicked
-     * If it is, normal behavior. If not, flash or animate the button of the task that needs to
-     * be done first
+     * tasks MUST proceed in this order: set destination -> enter note -> begin route
+     * if a button is clicked before the previous task is done, it should not send to
+     * its associated activity. Instead, animate the button to indicate something is wrong
+     * When a button is clicked, it will check if it is allowed to be clicked
+     *
+     * returns false if the button.id does not match any of the main menu buttons,
+     * as it is only meant to be used for main menu buttons
      */
     fun isClickAllowed(button : Button): Boolean {
 
@@ -51,7 +52,7 @@ class ButtonClickManager {
          * place should be entered first, no prerequisite.
          */
         else if(button.id == R.id.place_button_id){
-            return true;
+            return true
         }
         /**
          * note should only be entered if destination is set
@@ -66,7 +67,7 @@ class ButtonClickManager {
          * return false to be safe/consistency
          */
 
-        return false;
+        return false
 
 
     }

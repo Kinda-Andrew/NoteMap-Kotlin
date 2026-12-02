@@ -26,7 +26,9 @@ class Permissions {
         }
 
         /**
-         *
+         * requests a specific permission. Android itself displays the
+         * request, and then returns the answer. In this case, we only
+         * care about enabled or disabled
          */
         fun request(
             permission: String,

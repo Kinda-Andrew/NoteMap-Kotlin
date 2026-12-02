@@ -13,16 +13,15 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat.getString
 import com.example.setupformaps.NavigationActivity
 import com.example.setupformaps.R
-import com.example.setupformaps.application.Constants
 
 /**
- * Notifications is meant to standardize how notifications are sent from
- * different parts sources
+ * Notifications are meant to standardize how notifications are sent from
+ * different sources
  */
 class Notifications(context: Context) {
     init {
         //Checks to make sure the user is running Android 8 or higher
-        //
+        //purely to be safe, android 7 is not supported
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel =
                 NotificationChannel(getString(context,R.string.notification_channel_id), getString(context,R.string.notification_channel_name), NotificationManager.IMPORTANCE_HIGH)
@@ -65,9 +64,9 @@ class Notifications(context: Context) {
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
-            .build();
+            .build()
 
-        NotificationManagerCompat.from(context).notify(notificationId, notification);
+        NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 
     /**
