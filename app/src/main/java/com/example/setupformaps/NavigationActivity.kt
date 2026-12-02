@@ -33,11 +33,18 @@ import com.google.android.libraries.navigation.Waypoint
 /**
  * An activity that displays a map and a navigation UI, guiding the user from their current location
  * to a single, given destination.
+ * It sends notifications if the user is idle or deviates from their route, and another notification
+ * once the user arrives at their destination.
+ * Also has multiple ways of disabling tracking from the user's location,
+ * so the app never has location information outside of this activity or maps
+ * activity
  */
 class NavigationActivity : AppCompatActivity() {
+
     private var mNavigator: Navigator? = null
     private var mNavFragment: NavigationFragment? = null
     private var mRoutingOptions: RoutingOptions? = null
+
 
     private var mLocationPermissionGranted = false
 
@@ -45,12 +52,13 @@ class NavigationActivity : AppCompatActivity() {
 
     private lateinit var notificationManager: Notifications
 
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
+
     private var isInitialRoute = true
 
     private var anchorLocation: Location? = null
-    private var hasSentIdleNotification = false
 
+    private var hasSentIdleNotification = false
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var userArrived = false
 
 
