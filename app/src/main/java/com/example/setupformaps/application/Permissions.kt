@@ -11,6 +11,11 @@ import androidx.core.content.ContextCompat
 class Permissions {
     companion object {
         public const val MAP_STARTUP_REQUEST_CODE = 1;
+
+        /**
+         * checks if the passed permission is enabled, and returns a boolean
+         * if it is or isnt
+         */
         fun isEnabled(permission: String,context: Context): Boolean {
             return ContextCompat.checkSelfPermission(
                 context,
@@ -18,6 +23,9 @@ class Permissions {
             ) == PackageManager.PERMISSION_GRANTED;
         }
 
+        /**
+         *
+         */
         fun request(permission : String, requestCode: Int, activity: Activity,context: Context) : Boolean {
             if (!isEnabled(permission,context)) {
                 ActivityCompat.requestPermissions(
@@ -30,12 +38,4 @@ class Permissions {
             return true;
         }
 
-        //app can function without notification permissions
-        //app cannot function without location permissions
-        //sends to page asking users to go to settings to
-        //enable location/notification for this app
-        fun handleDeniedPermissions(){
 
-        }
-    }
-}

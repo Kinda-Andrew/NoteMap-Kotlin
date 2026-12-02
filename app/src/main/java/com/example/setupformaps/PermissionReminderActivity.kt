@@ -64,6 +64,7 @@ class PermissionReminderActivity : AppCompatActivity() {
         }
 
         // Check Notification permission (Android 13+ only)
+        //older versions just give it on install
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED

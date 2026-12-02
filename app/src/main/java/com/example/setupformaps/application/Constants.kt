@@ -5,12 +5,14 @@ object Constants {
     //notification constants
     //different ids means different notifications
     //if a notification sends twice with the same id,
-    //the second one replaces the first
-        const val NOTIFICATION_IDLE_ID = 1
-        const val NOTIFICATION_DEVIATION_ID = 2
-        const val NOTIFICATION_ARRIVAL_ID = 3
+    //the second one replaces the first, so only one notification displays
+    const val NOTIFICATION_IDLE_ID = 1
+    const val NOTIFICATION_DEVIATION_ID = 2
+    const val NOTIFICATION_ARRIVAL_ID = 3
 
 
+    //how often the idle and deviation checks happen
+    //in milliseconds
     const val UPDATE_LOOP_FREQUENCY_MS = 2000L
 
     //idle user constants

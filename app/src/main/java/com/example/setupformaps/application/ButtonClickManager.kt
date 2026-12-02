@@ -16,7 +16,7 @@ class ButtonClickManager {
 
     /**
      * set these values to false, to enforce the correct order
-     * for debugging, ive set them to true
+     * for debugging/testing, ive set them to true
      */
     private var noteEntered = true
     private var destinationEntered = true
@@ -71,6 +71,10 @@ class ButtonClickManager {
 
     }
 
+    /**
+     * makes a button vibrate when clicked
+     * called to indicate the button cant be used yet
+     */
     fun animateButton(buttonToAnimate : Button){
 
         ObjectAnimator.ofFloat(
