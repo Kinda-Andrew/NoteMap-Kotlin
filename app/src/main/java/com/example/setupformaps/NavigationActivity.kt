@@ -45,7 +45,6 @@ class NavigationActivity : AppCompatActivity() {
 
     private lateinit var notificationManager: Notifications
 
-    // Location & Deviation tracking state
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var isInitialRoute = true
 
@@ -56,8 +55,11 @@ class NavigationActivity : AppCompatActivity() {
 
 
     /**
-     * callback that is triggered whenever the user's route changes, most likely because
-     * of route deviation (but also something like road closures)
+     * callback that is triggered whenever the user's route changes. This is the best way to
+     * handle route deviation, as the deviated enough to force navigation to reroute them.
+     * The first few notifications may be sent in error, as the navigator sometimes reroutes
+     * on startup, as it decides which route is best. As a result, they are suppressed and
+     * return early.
      */
     private val routeChangedListener = Navigator.RouteChangedListener {
 
@@ -90,6 +92,12 @@ class NavigationActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * callback from navigation. Takes in the user location,
+     * and sends idle notifications if the user is idle.
+     * It also resends idle notification if the user stays idle.
+     * Idle notifications are not sent if the user has arrived at their destination
+     */
     private val locationCallback = object : LocationCallback() {
         @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
         override fun onLocationResult(result: LocationResult) {
@@ -118,6 +126,16 @@ class NavigationActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * evaluates if the user is idle.
+     * If they are, return true. else, return false.
+     * It is calculated by taking an old location of the user, and seeing
+     * if it is within a Constants.IDLE_RADIUS_M.
+     * If they are within the radius, how long they've been in the radius
+     * determines if they are idle or not
+     * if they are not in the radius, update the old position with the current
+     * position.
+     */
     fun isUserIdle(current: Location): Boolean {
         val anchor = anchorLocation
         // First fix, or user moved outside IDLE_RADIUS -> set a new anchor
@@ -131,6 +149,11 @@ class NavigationActivity : AppCompatActivity() {
         return idleDurationMs >= Constants.IDLE_TIMEOUT_MS
     }
 
+    /**
+     * listens for the user to arrive at their destination
+     * This sends a notification encouraging the user to end their route.
+     * This notification only sends once.
+     */
     private val arrivalListener = object : Navigator.ArrivalListener {
         override fun onArrival(event: ArrivalEvent) {
 
@@ -162,6 +185,11 @@ class NavigationActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * creates the two buttons on top of the navigation instructions, one which views
+     * the user's note, and one which ends the route. It also initializes a number of
+     * navigation related objects
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_navigation)
@@ -195,6 +223,11 @@ class NavigationActivity : AppCompatActivity() {
 
     }
 
+    /**
+     * handles opening the app from notifications, and updates values
+     * for example, a user opening the app from an idle notification should have
+     * the idle timer reset. Navigation is also reinitialized
+     */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -212,6 +245,12 @@ class NavigationActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * another way of stopping location tracking, the same code is executed in a few
+     * places just to be sure the app never uses location information while a map or
+     * navigation isn't open
+     *
+     */
     override fun onDestroy() {
         stopLocationTracking()
         val context = applicationContext
@@ -220,13 +259,16 @@ class NavigationActivity : AppCompatActivity() {
         mNavigator?.removeArrivalListener(arrivalListener)
         mNavigator?.stopGuidance()
         super.onDestroy()
-        //don't restart app here, should be done elsewhere, ie on an end route button
     }
 
 
     /**
      * Starts the Navigation SDK and sets the camera to follow the device's location. Calls the
      * navigateToPlace() method when the navigator is ready.
+     * Initializes some of the listeners and callbacks that use the location information,
+     * which are safely destroyed later
+     * The navigation is also set to walking here, as only walking is supported
+     * (instead of driving)
      */
     private fun initializeNavigationSdk() {
         /*
@@ -280,6 +322,7 @@ class NavigationActivity : AppCompatActivity() {
                                 getString(R.string.general_missing_perms_error))
                         }
 
+                        //camera settings
                         googleMap.followMyLocation(
                             CameraPerspective.TILTED
 
@@ -296,6 +339,7 @@ class NavigationActivity : AppCompatActivity() {
                     mRoutingOptions = RoutingOptions()
                     mRoutingOptions?.travelMode(RoutingOptions.TravelMode.WALKING)
 
+                    //add listeners for arrival and deviation
                     mNavigator?.addRouteChangedListener(routeChangedListener)
                     mNavigator?.addArrivalListener(arrivalListener)
 
@@ -306,7 +350,6 @@ class NavigationActivity : AppCompatActivity() {
 
                 /**
                  * Handles errors from the Navigation SDK.
-                 *
                  * @param errorCode The error code returned by the navigator.
                  */
                 override fun onError(@NavigationApi.ErrorCode errorCode: Int) {
@@ -340,6 +383,9 @@ class NavigationActivity : AppCompatActivity() {
     /**
      * Requests directions from the user's current location to a specific place (provided by the
      * Google Places API).
+     * This is the ideal place for testing different types of notifications
+     * (idle or deviation), as the location of the user can be directly set
+     * or simulated here
      */
     private fun navigateToPlace(placeId: String?, travelMode: RoutingOptions?) {
         val destination: Waypoint?
@@ -369,14 +415,16 @@ class NavigationActivity : AppCompatActivity() {
                         .setGuidanceMode(AudioGuidanceSettings.GuidanceMode.SILENT)
                         .setVolumeLevel(AudioGuidanceSettings.VolumeLevel.NORMAL)
                         .build()
-
                     mNavigator?.setAudioGuidanceSettings(silentSettings)
 
 
                     // simulate vehicle progress along the route
+                    /*
                     mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
                         SimulationOptions().speedMultiplier(20f)
                     )
+                    */
+
 
                     // start turn-by-turn guidance along the current route.
                     mNavigator!!.startGuidance()
@@ -390,7 +438,7 @@ class NavigationActivity : AppCompatActivity() {
                     }
 
                     //simulate deviation notification at the beginning of the route
-
+                    //debugging or testing only
                     /*
                     mNavigator?.simulator?.setUserLocation(LatLng(
                          37.421, -122.076
@@ -401,7 +449,7 @@ class NavigationActivity : AppCompatActivity() {
                     */
                 }
 
-
+                //handle navigator error codes
                 Navigator.RouteStatus.NO_ROUTE_FOUND -> displayErrorActivity(getString(R.string.nav_route_error))
                 Navigator.RouteStatus.NETWORK_ERROR -> displayErrorActivity(getString(R.string.nav_network_error))
                 Navigator.RouteStatus.ROUTE_CANCELED -> displayErrorActivity(getString(R.string.nav_cancel_error))
@@ -411,11 +459,17 @@ class NavigationActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * adds callback and listeners to fusedLocationClient, which provides the location
+     * data from the user. Checks happen as often as described in Constants.UPDATE_LOOP_FREQUENCY_MS
+     * This is one of the main targets for destruction, so the app no longer tracks the user after
+     * the route is over.
+     */
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun startLocationTracking() {
         val locationRequest = LocationRequest.Builder(
             Priority.PRIORITY_HIGH_ACCURACY,
-            Constants.UPDATE_LOOP_FREQUENCY_MS // Check every 2 seconds
+            Constants.UPDATE_LOOP_FREQUENCY_MS
         ).build()
 
         fusedLocationClient.requestLocationUpdates(
@@ -425,6 +479,9 @@ class NavigationActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * stops the callback from listening for routeChanged events
+     */
     private fun stopLocationTracking() {
         fusedLocationClient.removeLocationUpdates(locationCallback)
     }
@@ -449,7 +506,8 @@ class NavigationActivity : AppCompatActivity() {
 
     /**
      * Shows a message on screen and in the log. Used when something goes wrong.
-     *
+     * Includes some user information destruction, and the app is reset once
+     * ErrorActivity is complete, erasing anything left
      * @param errorMessage The message to display.
      */
     private fun displayErrorActivity(errorMessage: String) {
@@ -463,12 +521,14 @@ class NavigationActivity : AppCompatActivity() {
         mNavigator?.removeArrivalListener(arrivalListener)
         mNavigator?.stopGuidance()
 
-
         startActivity(intent)
-
         finish()
     }
 
+    /**
+     * simple button for the user to view their note while following the
+     * navigation instructions.
+     */
     fun setupNoteButton(sendNoteButton: Button) {
         sendNoteButton.setOnClickListener {
             val intent = Intent(this, NoteViewActivity::class.java)
@@ -476,6 +536,11 @@ class NavigationActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * sets up the Cancel/End Route button for the end of the activity
+     * This includes destroying all the user location data, and resetting
+     * the app to guarantee no more information is left.
+     */
     fun setupCancelRouteButton(cancelRouteButton: Button) {
         cancelRouteButton.setOnClickListener {
             //are you sure popup?
