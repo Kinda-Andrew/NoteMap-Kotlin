@@ -16,6 +16,11 @@ import com.example.setupformaps.application.Notifications
  * but not always
  */
 class ErrorPageActivity : AppCompatActivity() {
+    /**
+     * sets the text onscreen to the ERROR_MESSAGE, or a default
+     * message if nothing was passed.
+     * Also sets up a button to reset the app
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -27,8 +32,6 @@ class ErrorPageActivity : AppCompatActivity() {
         }
 
         val errorMsg = intent.getStringExtra("ERROR_MESSAGE")
-
-
 
         val errorTextDisplay : TextView = findViewById(R.id.errorMessage)
 
@@ -43,6 +46,8 @@ class ErrorPageActivity : AppCompatActivity() {
 
         val resetButton : Button = findViewById(R.id.resetApp)
 
+        //resets the app, including user note, destination
+        //and any other information
         resetButton.setOnClickListener {
             val context = applicationContext
             val notificationManager = Notifications(context)

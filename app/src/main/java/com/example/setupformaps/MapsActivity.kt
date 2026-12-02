@@ -17,7 +17,6 @@ import com.example.setupformaps.databinding.ActivityMapsBinding
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.example.setupformaps.application.Permissions
 
 /**
  * This activity is responsible for displaying the map,
@@ -28,6 +27,10 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     lateinit var mMap: GoogleMap
     private lateinit var binding: ActivityMapsBinding
 
+    /**
+     * sets up the map to display with the user's location (pending permission),
+     * as well as a button to view their note, and a button to go back to MainMenuActivity
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -76,12 +79,23 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         mMap.uiSettings.isZoomControlsEnabled = true
 
         val context = applicationContext
-        if (Permissions.request(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Permissions.MAP_STARTUP_REQUEST_CODE,
-                this, context
-            )
-        ) tryShowUserOnMap()
+
+        /**
+         * permissions check
+         */
+        if (ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            //permissions denied
+            displayErrorActivity(getString(R.string.general_missing_perms_error),context)
+        }
+        //permissions allowed
+        tryShowUserOnMap()
     }
 
     override fun onRequestPermissionsResult(
@@ -100,8 +114,9 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
                         Manifest.permission.ACCESS_COARSE_LOCATION
                     ) != PackageManager.PERMISSION_GRANTED
                 ) {
+                    val context = applicationContext
                     //no permission, send to error activity
-                  //  return
+                    displayErrorActivity(getString(R.string.general_missing_perms_error),context)
                 }
                 else{
                     //permissions granted, safe to continue
@@ -110,12 +125,15 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
             }
 
 
-
+    /**
+     * attempts to display the user's location on the map, as
+     * long at they have given location permissions
+     */
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     fun tryShowUserOnMap() {
 
         mMap.isMyLocationEnabled =
-            true //enables the blue dot on the map that shows the user's location. If permissions are not enabled, this will throw an exception
+            true //enables the blue dot on the map that shows the user's location.
         user!!.getCommuterLocation { pos ->
             if (pos != null) mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(pos, 16f))
             // changed to animateCamera so zoom could be added, the higher the zoom the closer it zooms in
