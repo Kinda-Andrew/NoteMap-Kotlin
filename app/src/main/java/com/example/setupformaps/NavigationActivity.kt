@@ -1,5 +1,6 @@
 package com.example.setupformaps
 
+//keep this import for simulating user movement
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -26,8 +27,6 @@ import com.google.android.libraries.navigation.NavigationApi
 import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
-//keep this import for simulating user movement
-import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
 
 
@@ -84,18 +83,17 @@ class NavigationActivity : AppCompatActivity() {
         //notify user of route deviation
         else {
             val context = applicationContext
-            try{
+            try {
                 notificationManager.sendNotification(
                     getString(R.string.app_name),
                     getString(R.string.deviation_notification),
                     context,
-                    Constants.NOTIFICATION_DEVIATION_ID)
+                    Constants.NOTIFICATION_DEVIATION_ID
+                )
 
-            }
-            catch (e: SecurityException){
+            } catch (e: SecurityException) {
                 displayErrorActivity(getString(R.string.general_missing_perms_error))
             }
-
 
 
         }
@@ -328,7 +326,8 @@ class NavigationActivity : AppCompatActivity() {
                         ) {
                             //permissions denied, send error message which will reset app
                             displayErrorActivity(
-                                getString(R.string.general_missing_perms_error))
+                                getString(R.string.general_missing_perms_error)
+                            )
                         }
 
                         //camera settings

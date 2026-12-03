@@ -9,7 +9,7 @@ import android.content.Intent
  * @param errorMessage error message to be displayed to in
  * ErrorPageActivity
  */
- fun Activity.displayErrorActivity(errorMessage: String, context: Context) {
+fun Activity.displayErrorActivity(errorMessage: String, context: Context) {
     val intent = Intent(context, ErrorPageActivity::class.java).apply {
         putExtra("ERROR_MESSAGE", errorMessage)
     }

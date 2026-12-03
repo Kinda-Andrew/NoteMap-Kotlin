@@ -20,8 +20,8 @@ import com.example.setupformaps.user.User
 import com.google.android.libraries.places.api.model.Place
 
 
-var user : User? = null
-var buttonClickManager : ButtonClickManager? = null
+var user: User? = null
+var buttonClickManager: ButtonClickManager? = null
 
 
 /**
@@ -54,7 +54,7 @@ class MainMenuActivity : AppCompatActivity() {
         val context = applicationContext
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this,context)
+            Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this, context)
         }
 
         setContentView(R.layout.activity_main_menu)
@@ -85,8 +85,8 @@ class MainMenuActivity : AppCompatActivity() {
         val sendNavButton: Button = findViewById(R.id.navigation_button_id)
 
 
-        setupPlaceButton(sendPlaceButton,sendNoteButton,sendNavButton)
-        setupNoteButton(sendPlaceButton,sendNoteButton,sendNavButton)
+        setupPlaceButton(sendPlaceButton, sendNoteButton, sendNavButton)
+        setupNoteButton(sendPlaceButton, sendNoteButton, sendNavButton)
         setupNavButton(sendNavButton)
     }
 
@@ -96,7 +96,7 @@ class MainMenuActivity : AppCompatActivity() {
      * the other buttons are included in the parameter for setting the
      * color of each button, on activity result
      */
-    fun setupPlaceButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
+    private fun setupPlaceButton(sendPlaceButton: Button, sendNoteButton: Button, sendNavButton: Button) {
 
         val placeLauncher = registerForActivityResult(
             StartActivityForResult()
@@ -107,13 +107,13 @@ class MainMenuActivity : AppCompatActivity() {
                     /** the ?: is in case the string place is null. This should not happen,
                      * but could be a possibility with Google places api
                      */
-                    user?.setCommuterDestinationId(place.id?:"")
-                    user?.setCommuterDestinationName(place.displayName?:"")
+                    user?.setCommuterDestinationId(place.id ?: "")
+                    user?.setCommuterDestinationName(place.displayName ?: "")
                     /**
                      * allow the user to write a note, as a destination has been selected
                      */
                     buttonClickManager?.setDestinationEntered(true)
-                    evaluateButtonColor(sendPlaceButton,sendNoteButton,sendNavButton)
+                    evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
                 }
             }
         }
@@ -133,7 +133,7 @@ class MainMenuActivity : AppCompatActivity() {
         /**
          * sets the color if the button's activity has been completed or not
          */
-        evaluateButtonColor(sendPlaceButton,sendNoteButton,sendNavButton)
+        evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
 
     }
 
@@ -142,7 +142,7 @@ class MainMenuActivity : AppCompatActivity() {
      * information. Note the user does not actually have to write a note,
      * merely visit the activity. The note itself can be empty
      */
-    fun setupNoteButton(sendPlaceButton: Button,sendNoteButton: Button,sendNavButton: Button){
+    private fun setupNoteButton(sendPlaceButton: Button, sendNoteButton: Button, sendNavButton: Button) {
 
         val noteLauncher = registerForActivityResult(
             StartActivityForResult()
@@ -153,8 +153,8 @@ class MainMenuActivity : AppCompatActivity() {
              * All that matters is that the user visited the note page, as the
              * note is allowed to be empty
              */
-                    buttonClickManager?.setNoteEntered(true)
-                    evaluateButtonColor(sendPlaceButton,sendNoteButton,sendNavButton)
+            buttonClickManager?.setNoteEntered(true)
+            evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
 
 
         }
@@ -167,11 +167,10 @@ class MainMenuActivity : AppCompatActivity() {
              * this is because the user does not have to enter a note,
              * so viewing the page is enough
              */
-            if(buttonClickManager?.isClickAllowed(findViewById(R.id.note_button_id)) == true){
+            if (buttonClickManager?.isClickAllowed(findViewById(R.id.note_button_id)) == true) {
                 val intent = Intent(this, NoteWriteActivity::class.java)
                 noteLauncher.launch(intent)
-            }
-            else{
+            } else {
                 /**
                  * indicate this button can't be pressed yet
                  */
@@ -183,7 +182,7 @@ class MainMenuActivity : AppCompatActivity() {
          * set the color of sendNoteButton based on if the user has entered a
          * destination and a note.
          */
-        evaluateButtonColor(sendPlaceButton,sendNoteButton,sendNavButton)
+        evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
 
     }
 
@@ -192,7 +191,7 @@ class MainMenuActivity : AppCompatActivity() {
      * There is no code to turn it green, as the app is reset once a
      * user completes their trip.
      */
-    fun setupNavButton(sendNavButton: Button){
+    private fun setupNavButton(sendNavButton: Button) {
         /**
          * assigns a button to send the user to the navigation screen
          */
@@ -202,9 +201,7 @@ class MainMenuActivity : AppCompatActivity() {
                     putExtra("destinationId", user?.getCommuterDestinationId())
                 }
                 startActivity(intent)
-                }
-
-            else{
+            } else {
                 /**
                  * indicate this button can't be pressed yet
                  */
@@ -216,7 +213,7 @@ class MainMenuActivity : AppCompatActivity() {
     /**
      * sets the id color to the button
      */
-    fun setButtonColor(button : Button, id : Int){
+    private fun setButtonColor(button: Button, id: Int) {
         val color = ContextCompat.getColor(this, id)
         button.backgroundTintList = ColorStateList.valueOf(color)
     }
@@ -225,23 +222,21 @@ class MainMenuActivity : AppCompatActivity() {
      * checks which buttons should be which color, and sets them.
      * follows this order: setting destination -> writing note -> beginning navigation
      */
-    fun evaluateButtonColor(placeButton: Button,noteButton: Button,navButton: Button){
+    private fun evaluateButtonColor(placeButton: Button, noteButton: Button, navButton: Button) {
 
-        if(buttonClickManager?.getDestinationEntered() == false){
-            setButtonColor(placeButton,R.color.yellow)
-            setButtonColor(noteButton,R.color.grey)
-            setButtonColor(navButton,R.color.grey)
+        if (buttonClickManager?.getDestinationEntered() == false) {
+            setButtonColor(placeButton, R.color.yellow)
+            setButtonColor(noteButton, R.color.grey)
+            setButtonColor(navButton, R.color.grey)
 
-        }
-        else if(buttonClickManager?.getDestinationEntered() == true && buttonClickManager?.getNoteEntered() == false){
-            setButtonColor(placeButton,R.color.green)
-            setButtonColor(noteButton,R.color.yellow)
-            setButtonColor(navButton,R.color.grey)
-        }
-        else if(buttonClickManager?.getDestinationEntered() == true && buttonClickManager?.getNoteEntered() == true){
-            setButtonColor(placeButton,R.color.green)
-            setButtonColor(noteButton,R.color.green)
-            setButtonColor(navButton,R.color.yellow)
+        } else if (buttonClickManager?.getDestinationEntered() == true && buttonClickManager?.getNoteEntered() == false) {
+            setButtonColor(placeButton, R.color.green)
+            setButtonColor(noteButton, R.color.yellow)
+            setButtonColor(navButton, R.color.grey)
+        } else if (buttonClickManager?.getDestinationEntered() == true && buttonClickManager?.getNoteEntered() == true) {
+            setButtonColor(placeButton, R.color.green)
+            setButtonColor(noteButton, R.color.green)
+            setButtonColor(navButton, R.color.yellow)
         }
     }
 

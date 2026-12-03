@@ -116,8 +116,6 @@ dependencies {
     implementation(libs.joda.time)
 
 
-
-
     /*
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.core.ktx)

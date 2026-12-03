@@ -1,10 +1,10 @@
 package com.example.setupformaps
 
-import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
@@ -30,8 +30,8 @@ class PlacePickerActivity : AppCompatActivity() {
                             listOf(
                                 Place.Field.ID,
                                 Place.Field.DISPLAY_NAME,
-                          //      Place.Field.LOCATION,
-                         //       Place.Field.TYPES,
+                                //      Place.Field.LOCATION,
+                                //       Place.Field.TYPES,
                             )
                         val request =
                             FetchPlaceRequest.builder(prediction.placeId, fields)
@@ -44,7 +44,11 @@ class PlacePickerActivity : AppCompatActivity() {
                                 finish()
                             }
                             .addOnFailureListener { exception ->
-                                Log.e(TAG, "Failed to fetch place details for ${prediction.placeId}", exception)
+                                Log.e(
+                                    TAG,
+                                    "Failed to fetch place details for ${prediction.placeId}",
+                                    exception
+                                )
                                 setResult(RESULT_CANCELED)
                                 finish()
                             }
@@ -53,12 +57,14 @@ class PlacePickerActivity : AppCompatActivity() {
                         finish()
                     }
                 }
+
                 PlaceAutocompleteActivity.RESULT_ERROR -> {
                     val status = data?.let { PlaceAutocomplete.getResultStatusFromIntent(it) }
                     Log.e(TAG, "PlaceAutocomplete failed with status: $status")
                     setResult(RESULT_CANCELED, Intent().putExtra("STATUS", status))
                     finish()
                 }
+
                 else -> {
                     setResult(RESULT_CANCELED)
                     finish()
@@ -84,7 +90,8 @@ class PlacePickerActivity : AppCompatActivity() {
         }
 
         if (savedInstanceState == null) {
-            val autocompleteIntent = PlaceAutocomplete.IntentBuilder().setInitialQuery(user?.getCommuterDestinationName()).build(this)
+            val autocompleteIntent = PlaceAutocomplete.IntentBuilder()
+                .setInitialQuery(user?.getCommuterDestinationName()).build(this)
             autocompleteLauncher.launch(autocompleteIntent)
         }
     }

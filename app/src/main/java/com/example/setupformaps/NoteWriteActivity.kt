@@ -12,7 +12,6 @@ import androidx.core.view.WindowInsetsCompat
 import java.io.File
 
 
-
 /**
  * Simple activity, allows user to write and save a note to
  * remind themselves where they are going.
@@ -51,7 +50,7 @@ class NoteWriteActivity : AppCompatActivity() {
         saveNote.setOnClickListener {
 
             user!!.setCommuterNote(noteInput.getText().toString())
-            saveNoteToArchive(context,noteInput.getText().toString())
+            saveNoteToArchive(context, noteInput.getText().toString())
 
             setResult(RESULT_OK)
             finish()
@@ -61,7 +60,7 @@ class NoteWriteActivity : AppCompatActivity() {
         saveStorageNote.setOnClickListener {
 
             val note = getMostRecentNote(context)
-            saveNoteToArchive(context,note)
+            saveNoteToArchive(context, note)
             user!!.setCommuterNote(note)
 
             setResult(RESULT_OK)

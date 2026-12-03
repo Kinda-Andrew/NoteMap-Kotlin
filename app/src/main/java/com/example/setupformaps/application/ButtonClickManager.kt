@@ -19,12 +19,21 @@ class ButtonClickManager {
     private var noteEntered = true
     private var destinationEntered = true
 
-    fun setNoteEntered(boolean: Boolean){noteEntered = boolean}
-    fun getNoteEntered(): Boolean {return noteEntered}
+    fun setNoteEntered(boolean: Boolean) {
+        noteEntered = boolean
+    }
 
-    fun setDestinationEntered(boolean: Boolean){destinationEntered = boolean}
-    fun getDestinationEntered(): Boolean {return destinationEntered}
+    fun getNoteEntered(): Boolean {
+        return noteEntered
+    }
 
+    fun setDestinationEntered(boolean: Boolean) {
+        destinationEntered = boolean
+    }
+
+    fun getDestinationEntered(): Boolean {
+        return destinationEntered
+    }
 
 
     /**
@@ -37,28 +46,28 @@ class ButtonClickManager {
      * returns false if the button.id does not match any of the main menu buttons,
      * as it is only meant to be used for main menu buttons
      */
-    fun isClickAllowed(button : Button): Boolean {
+    fun isClickAllowed(button: Button): Boolean {
 
         /**
          * navigation requires both a note and a destination
          * to be set.
          */
-        if(button.id == R.id.navigation_button_id){
-            if(noteEntered && destinationEntered){
+        if (button.id == R.id.navigation_button_id) {
+            if (noteEntered && destinationEntered) {
                 return true
             }
         }
         /**
          * place should be entered first, no prerequisite.
          */
-        else if(button.id == R.id.place_button_id){
+        else if (button.id == R.id.place_button_id) {
             return true
         }
         /**
          * note should only be entered if destination is set
          */
-        else if(button.id == R.id.note_button_id){
-            if(destinationEntered){
+        else if (button.id == R.id.note_button_id) {
+            if (destinationEntered) {
                 return true
             }
         }
@@ -76,7 +85,7 @@ class ButtonClickManager {
      * makes a button vibrate when clicked
      * called to indicate the button cant be used yet
      */
-    fun animateButton(buttonToAnimate : Button){
+    fun animateButton(buttonToAnimate: Button) {
 
         ObjectAnimator.ofFloat(
             buttonToAnimate,
@@ -88,7 +97,7 @@ class ButtonClickManager {
         }
     }
 
-    }
+}
 
 
 

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -13,18 +12,18 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="20"
-        android:src="@drawable/ic_launcher_foreground"
-        android:contentDescription="@string/notemap_icon_alt_text" />
+        android:contentDescription="@string/notemap_icon_alt_text"
+        android:src="@drawable/ic_launcher_foreground" />
 
     <TextView
         android:id="@+id/MainMenuTitle"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="40"
-        android:textSize="80sp"
         android:gravity="center"
         android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.AppCompat.Large" />
+        android:textAppearance="@style/TextAppearance.AppCompat.Large"
+        android:textSize="80sp" />
 
 
     <Button
@@ -32,7 +31,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="40"
-        android:textSize="50sp"
-        android:text="@string/send_to_main_menu" />
+        android:text="@string/send_to_main_menu"
+        android:textSize="50sp" />
 
 </LinearLayout>

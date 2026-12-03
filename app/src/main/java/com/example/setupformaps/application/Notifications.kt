@@ -24,7 +24,11 @@ class Notifications(context: Context) {
         //purely to be safe, android 7 is not supported
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel =
-                NotificationChannel(getString(context,R.string.notification_channel_id), getString(context,R.string.notification_channel_name), NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel(
+                    getString(context, R.string.notification_channel_id),
+                    getString(context, R.string.notification_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH
+                )
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
         }
@@ -36,7 +40,7 @@ class Notifications(context: Context) {
      * clicking on a notification will open the app
      */
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
-    fun sendNotification(title: String, message: String, context: Context, notificationId : Int) {
+    fun sendNotification(title: String, message: String, context: Context, notificationId: Int) {
 
         /**
          * this opens the app when the user clicks on a notification, in the likely event the phone is off or
@@ -57,7 +61,10 @@ class Notifications(context: Context) {
          * app name and icon.
          * When the notification is clicked, it will disappear
          */
-        val notification = NotificationCompat.Builder(context, getString(context,R.string.notification_channel_id))
+        val notification = NotificationCompat.Builder(
+            context,
+            getString(context, R.string.notification_channel_id)
+        )
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(message)
@@ -72,7 +79,7 @@ class Notifications(context: Context) {
     /**
      * clears notifications left over from a trip that the user has canceled/ended
      */
-    fun clearNotifications(context: Context){
+    fun clearNotifications(context: Context) {
         NotificationManagerCompat.from(context).cancelAll()
     }
 

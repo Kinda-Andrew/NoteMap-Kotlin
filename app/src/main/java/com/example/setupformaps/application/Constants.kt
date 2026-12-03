@@ -8,10 +8,10 @@ object Constants {
 
     /**
      * notification constants
-    * different ids means different notifications
-    * if a notification sends twice with the same id,
-    * the second one replaces the first, so only one notification displays
-    **/
+     * different ids means different notifications
+     * if a notification sends twice with the same id,
+     * the second one replaces the first, so only one notification displays
+     **/
     const val NOTIFICATION_IDLE_ID = 1
     const val NOTIFICATION_DEVIATION_ID = 2
     const val NOTIFICATION_ARRIVAL_ID = 3
@@ -36,7 +36,6 @@ object Constants {
      * how far a user must walk before the idle timeout resets to 0
      */
     const val IDLE_RADIUS_M = 15
-
 
 
 }

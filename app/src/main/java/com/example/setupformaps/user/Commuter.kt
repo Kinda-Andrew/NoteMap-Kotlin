@@ -10,26 +10,33 @@ import com.google.android.gms.maps.model.LatLng
 class Commuter(context: Context) : User() {
 
 
-    private var client =  LocationServices.getFusedLocationProviderClient(context)
-    @Volatile private var lastLocation : LatLng? = null
-    private var destinationId : String = ""
+    private var client = LocationServices.getFusedLocationProviderClient(context)
+    @Volatile
+    private var lastLocation: LatLng? = null
+    private var destinationId: String = ""
 
-    private var destinationName : String = ""
-     private var note : String = ""
-
-
-    override fun getCommuterNote(): String { return note; }
-
-    override fun setCommuterNote(note: String) { this.note = note; }
+    private var destinationName: String = ""
+    private var note: String = ""
 
 
-    override fun setCommuterDestinationId(destinationId: String) { this.destinationId = destinationId; }
+    override fun getCommuterNote(): String {
+        return note; }
 
-    override fun getCommuterDestinationId(): String { return destinationId; }
+    override fun setCommuterNote(note: String) {
+        this.note = note; }
 
-    override fun setCommuterDestinationName(destinationName: String) { this.destinationName = destinationName; }
 
-    override fun getCommuterDestinationName(): String { return destinationName; }
+    override fun setCommuterDestinationId(destinationId: String) {
+        this.destinationId = destinationId; }
+
+    override fun getCommuterDestinationId(): String {
+        return destinationId; }
+
+    override fun setCommuterDestinationName(destinationName: String) {
+        this.destinationName = destinationName; }
+
+    override fun getCommuterDestinationName(): String {
+        return destinationName; }
 
 
     /**
@@ -52,12 +59,11 @@ class Commuter(context: Context) : User() {
         client.getCurrentLocation(
             Priority.PRIORITY_HIGH_ACCURACY,
             null
-        ).addOnSuccessListener {
-            location ->
-                if (location == null) func(null)
-                else func(LatLng(location.latitude, location.longitude))
+        ).addOnSuccessListener { location ->
+            if (location == null) func(null)
+            else func(LatLng(location.latitude, location.longitude))
         }
     }
 
 
- }
+}

@@ -33,18 +33,17 @@ class ErrorPageActivity : AppCompatActivity() {
 
         val errorMsg = intent.getStringExtra("ERROR_MESSAGE")
 
-        val errorTextDisplay : TextView = findViewById(R.id.errorMessage)
+        val errorTextDisplay: TextView = findViewById(R.id.errorMessage)
 
         //if no error message was included, print misc error message
-        if(errorMsg == null){
+        if (errorMsg == null) {
             errorTextDisplay.text = getString(R.string.misc_error)
-        }
-        else {
+        } else {
             errorTextDisplay.text = errorMsg
         }
 
 
-        val resetButton : Button = findViewById(R.id.resetApp)
+        val resetButton: Button = findViewById(R.id.resetApp)
 
         //resets the app, including user note, destination
         //and any other information

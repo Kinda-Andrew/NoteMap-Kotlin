@@ -106,7 +106,7 @@ class PermissionReminderActivity : AppCompatActivity() {
         } else {
             //send to error activity
             val context = applicationContext
-            displayErrorActivity(getString(R.string.general_missing_perms_error),context)
+            displayErrorActivity(getString(R.string.general_missing_perms_error), context)
         }
     }
 
