@@ -43,14 +43,13 @@ class NoteWriteActivity : AppCompatActivity() {
         noteInput = findViewById(R.id.noteInput)
         storedNoteView = findViewById(R.id.storedNote)
 
-        val context = applicationContext
-        storedNoteView.text = getMostRecentNote(context)
+        storedNoteView.text = getMostRecentNote()
 
         val saveNote: Button = findViewById(R.id.saveNote)
         saveNote.setOnClickListener {
 
             user!!.setCommuterNote(noteInput.getText().toString())
-            saveNoteToArchive(context, noteInput.getText().toString())
+            saveNoteToArchive(noteInput.getText().toString())
 
             setResult(RESULT_OK)
             finish()
@@ -59,8 +58,8 @@ class NoteWriteActivity : AppCompatActivity() {
         val saveStorageNote: Button = findViewById(R.id.saveStorageNote)
         saveStorageNote.setOnClickListener {
 
-            val note = getMostRecentNote(context)
-            saveNoteToArchive(context, note)
+            val note = getMostRecentNote()
+            saveNoteToArchive(note)
             user!!.setCommuterNote(note)
 
             setResult(RESULT_OK)
@@ -76,8 +75,7 @@ class NoteWriteActivity : AppCompatActivity() {
         super.onResume()
         noteInput.setText(user!!.getCommuterNote())
 
-        val context = applicationContext
-        val note = getMostRecentNote(context)
+        val note = getMostRecentNote()
         storedNoteView.text = note
 
     }
@@ -86,9 +84,9 @@ class NoteWriteActivity : AppCompatActivity() {
      * saves a note to an archive, with the file name
      * as the timestamp of when the note was written
      */
-    fun saveNoteToArchive(context: Context, note: String) {
+    private fun saveNoteToArchive(note: String) {
         // check if a folder called "notes" exists
-        val notesDir = File(context.filesDir, "notes")
+        val notesDir = File(this.filesDir, "notes")
         if (!notesDir.exists()) {
             notesDir.mkdirs() // Creates the folder if it doesn't exist yet
         }
@@ -104,8 +102,8 @@ class NoteWriteActivity : AppCompatActivity() {
      * returns the most recent note from the archive if it exists
      * otherwise, returns "No Saved Note"
      */
-    fun getMostRecentNote(context: Context): String {
-        val notesDir = File(context.filesDir, "notes")
+    fun getMostRecentNote(): String {
+        val notesDir = File(this.filesDir, "notes")
 
         // Return noSavedNoteMsg if the folder doesn't exist/is empty
 

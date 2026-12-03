@@ -48,7 +48,6 @@ class NavigationActivity : AppCompatActivity() {
 
     private var mLocationPermissionGranted = false
 
-    private var destinationId: String = ""
 
     private lateinit var notificationManager: Notifications
 
@@ -143,7 +142,7 @@ class NavigationActivity : AppCompatActivity() {
      * if they are not in the radius, update the old position with the current
      * position.
      */
-    fun isUserIdle(current: Location): Boolean {
+    private fun isUserIdle(current: Location): Boolean {
         val anchor = anchorLocation
         // First fix, or user moved outside IDLE_RADIUS -> set a new anchor
         if (anchor == null || anchor.distanceTo(current) > Constants.IDLE_RADIUS_M) {
@@ -201,17 +200,15 @@ class NavigationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_navigation)
 
+        //   Log.i("navActivity",user!!.getCommuterDestinationId())
+
         //set the timer for idle notifications, in case of
         //revisiting the activity from a notification
         lastNotificationTimeMs = System.currentTimeMillis()
 
         //set destinationId. Defaults to computer history museum for now
         //   destinationId = intent.getStringExtra("destinationId")?: "ChIJm7NJkla3j4AR8vR-HWRxgOo";
-        destinationId = "ChIJm7NJkla3j4AR8vR-HWRxgOo"
-
-        intent?.getStringExtra("PLACE_ID")?.let {
-            destinationId = it
-        }
+        user?.setCommuterDestinationId("ChIJm7NJkla3j4AR8vR-HWRxgOo")
 
         // Initialize the Navigation SDK.
         initializeNavigationSdk()
@@ -245,9 +242,10 @@ class NavigationActivity : AppCompatActivity() {
 
         val newPlaceId = intent.getStringExtra("PLACE_ID")
         if (!newPlaceId.isNullOrEmpty()) {
-            destinationId = newPlaceId
+            user?.setCommuterDestinationId(newPlaceId)
             if (mNavigator != null) {
-                navigateToPlace(destinationId, mRoutingOptions)
+                navigateToPlace(user?.getCommuterDestinationId(), mRoutingOptions)
+
             }
         }
     }
@@ -353,7 +351,7 @@ class NavigationActivity : AppCompatActivity() {
 
 
                     // Navigate to a place, specified by Place ID.
-                    navigateToPlace(destinationId, mRoutingOptions)
+                    navigateToPlace(user?.getCommuterDestinationId(), mRoutingOptions)
                 }
 
                 /**
@@ -537,7 +535,7 @@ class NavigationActivity : AppCompatActivity() {
      * simple button for the user to view their note while following the
      * navigation instructions.
      */
-    fun setupNoteButton(sendNoteButton: Button) {
+    private fun setupNoteButton(sendNoteButton: Button) {
         sendNoteButton.setOnClickListener {
             val intent = Intent(this, NoteViewActivity::class.java)
             startActivity(intent)
@@ -549,7 +547,7 @@ class NavigationActivity : AppCompatActivity() {
      * This includes destroying all the user location data, and resetting
      * the app to guarantee no more information is left.
      */
-    fun setupCancelRouteButton(cancelRouteButton: Button) {
+    private fun setupCancelRouteButton(cancelRouteButton: Button) {
         cancelRouteButton.setOnClickListener {
             //are you sure popup?
             //then destroy everything
