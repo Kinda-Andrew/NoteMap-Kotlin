@@ -1,9 +1,7 @@
 package com.example.setupformaps
 
-import android.Manifest
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.os.Build
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
@@ -14,10 +12,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.setupformaps.application.ButtonClickManager
-import com.example.setupformaps.application.Permissions
 import com.example.setupformaps.user.Commuter
 import com.example.setupformaps.user.User
-import com.google.android.libraries.places.api.model.Place
 
 
 var user: User? = null
@@ -50,12 +46,6 @@ class MainMenuActivity : AppCompatActivity() {
          */
         if (user == null) user = Commuter(this)
         if (buttonClickManager == null) buttonClickManager = ButtonClickManager()
-
-        val context = applicationContext
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Permissions.request(Manifest.permission.POST_NOTIFICATIONS, 0, this, context)
-        }
 
         setContentView(R.layout.activity_main_menu)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
