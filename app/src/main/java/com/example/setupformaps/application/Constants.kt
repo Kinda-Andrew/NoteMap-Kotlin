@@ -28,9 +28,7 @@ object Constants {
      * in milliseconds, so 1000 = 1s, 60000 = 1min
      * how long a user has to walk IDLE_RADIUS_M before receiving a notification
      */
-
     const val IDLE_TIMEOUT_MS = 5000
-
     /**
      * in meters
      * how far a user must walk before the idle timeout resets to 0

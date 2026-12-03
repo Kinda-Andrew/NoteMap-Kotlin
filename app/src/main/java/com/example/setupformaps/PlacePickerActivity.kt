@@ -41,7 +41,7 @@ class PlacePickerActivity : AppCompatActivity() {
                             .fetchPlace(request)
                             .addOnSuccessListener { response ->
                                 user?.setCommuterDestinationId(response.place.id ?: "")
-                                user?.setCommuterDestinationId(response.place.displayName ?: "")
+                                user?.setCommuterDestinationName(response.place.displayName ?: "")
                                // setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
                                 finish()
                             }

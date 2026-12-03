@@ -3,6 +3,7 @@ package com.example.setupformaps
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
+import android.util.Log
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResult
@@ -91,9 +92,12 @@ class MainMenuActivity : AppCompatActivity() {
         val placeLauncher = registerForActivityResult(
             StartActivityForResult()
         ) { result: ActivityResult ->
+            Log.i("mainAct", user?.getCommuterDestinationId().toString())
+            if(user?.getCommuterDestinationId() != "" && user?.getCommuterDestinationId() != null){
+                buttonClickManager?.setDestinationEntered(true)
+                evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
+            }
 
-                    buttonClickManager?.setDestinationEntered(true)
-                    evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
 
             }
 

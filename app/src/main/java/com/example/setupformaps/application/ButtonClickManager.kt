@@ -14,10 +14,10 @@ class ButtonClickManager {
 
     /**
      * set these values to false, to enforce the correct order
-     * for debugging/testing, ive set them to true
+     * for debugging/testing, set to true
      */
-    private var noteEntered = true
-    private var destinationEntered = true
+    private var noteEntered = false
+    private var destinationEntered = false
 
     fun setNoteEntered(boolean: Boolean) {
         noteEntered = boolean
