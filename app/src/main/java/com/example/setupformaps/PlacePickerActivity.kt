@@ -40,7 +40,9 @@ class PlacePickerActivity : AppCompatActivity() {
                         Places.createClient(this)
                             .fetchPlace(request)
                             .addOnSuccessListener { response ->
-                                setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
+                                user?.setCommuterDestinationId(response.place.id ?: "")
+                                user?.setCommuterDestinationId(response.place.displayName ?: "")
+                               // setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
                                 finish()
                             }
                             .addOnFailureListener { exception ->

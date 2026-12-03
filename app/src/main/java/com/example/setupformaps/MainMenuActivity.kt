@@ -101,22 +101,12 @@ class MainMenuActivity : AppCompatActivity() {
         val placeLauncher = registerForActivityResult(
             StartActivityForResult()
         ) { result: ActivityResult ->
-            if (result.resultCode == RESULT_OK) {
-                result.data?.let { intent ->
-                    val place: Place = PlacePickerActivity.getPlace(intent)
-                    /** the ?: is in case the string place is null. This should not happen,
-                     * but could be a possibility with Google places api
-                     */
-                    user?.setCommuterDestinationId(place.id ?: "")
-                    user?.setCommuterDestinationName(place.displayName ?: "")
-                    /**
-                     * allow the user to write a note, as a destination has been selected
-                     */
+
                     buttonClickManager?.setDestinationEntered(true)
                     evaluateButtonColor(sendPlaceButton, sendNoteButton, sendNavButton)
-                }
+
             }
-        }
+
 
         /**
          * assigns a button to send the user to input their destination

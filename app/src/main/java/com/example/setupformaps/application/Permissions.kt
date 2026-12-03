@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat
  */
 class Permissions {
     companion object {
-        const val MAP_STARTUP_REQUEST_CODE = 1
 
         /**
          * checks if the passed permission is enabled, and returns a boolean

@@ -129,7 +129,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
      * long at they have given location permissions
      */
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
-    fun tryShowUserOnMap() {
+    private fun tryShowUserOnMap() {
 
         mMap.isMyLocationEnabled =
             true //enables the blue dot on the map that shows the user's location.
