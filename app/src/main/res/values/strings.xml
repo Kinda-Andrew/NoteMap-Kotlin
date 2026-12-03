@@ -1,9 +1,7 @@
 <resources>
     <string name="app_name">NoteMap</string>
-    <string name="home_page_note_button">Click here</string>
     <string name="send_to_map">View your Location</string>
     <string name="main_menu">Main Menu</string>
-    <string name="Make_Note">Make A Note</string>
     <string name="enter_note_here">Enter note here</string>
     <string name="save">Save Note</string>
     <string name="send_to_navigation">Begin Route</string>
@@ -69,6 +67,7 @@
         is missing. Please enable location permissions in settings and retry</string>
 
     <string name="api_misc_error">Error loading Navigation SDK. Please retry in a few moments</string>
+
 
 
 </resources>

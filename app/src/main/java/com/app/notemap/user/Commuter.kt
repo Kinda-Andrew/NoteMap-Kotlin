@@ -1,4 +1,4 @@
-package com.example.setupformaps.user
+package com.app.notemap.user
 
 import android.Manifest
 import android.content.Context

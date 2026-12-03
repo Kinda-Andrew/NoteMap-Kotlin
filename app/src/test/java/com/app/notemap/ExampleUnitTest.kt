@@ -1,4 +1,4 @@
-package com.example.setupformaps
+package com.example.notemap
 
 import org.junit.Assert.*
 import org.junit.Test

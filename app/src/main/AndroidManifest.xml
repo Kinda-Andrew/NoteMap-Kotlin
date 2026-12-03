@@ -19,31 +19,31 @@
             android:value="${MAPS_API_KEY}" />
 
         <activity
-            android:name=".MapsActivity"
+            android:name="com.app.notemap.MapsActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".MainMenuActivity"
+            android:name="com.app.notemap.MainMenuActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".NoteWriteActivity"
+            android:name="com.app.notemap.NoteWriteActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".NavigationActivity"
+            android:name="com.app.notemap.NavigationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".PlacePickerActivity"
+            android:name="com.app.notemap.PlacePickerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".NoteViewActivity"
+            android:name="com.app.notemap.NoteViewActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".TitlePageActivity"
+            android:name="com.app.notemap.TitlePageActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -53,11 +53,11 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ErrorPageActivity"
+            android:name="com.app.notemap.ErrorPageActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".PermissionReminderActivity"
+            android:name="com.app.notemap.PermissionReminderActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
     </application>

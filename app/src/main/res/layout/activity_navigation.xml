@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:launchMode="singleTop"
-    tools:context=".NavigationActivity">
+    tools:context="com.app.notemap.NavigationActivity">
 
 
     <androidx.fragment.app.FragmentContainerView
@@ -18,7 +18,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:context=".MapsActivity" />
+        tools:context="com.app.notemap.MapsActivity" />
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/top_guideline"

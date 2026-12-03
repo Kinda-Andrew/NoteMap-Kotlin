@@ -20,7 +20,7 @@ secrets {
 }
 
 android {
-    namespace = "com.example.setupformaps"
+    namespace = "com.example.notemap"
     compileSdk = 37
 
     buildFeatures {
@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.setupformaps"
+        applicationId = "com.example.notemap"
         minSdk = 27
         targetSdk = 37
         versionCode = 1

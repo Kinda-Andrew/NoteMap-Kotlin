@@ -1,4 +1,4 @@
-package com.example.setupformaps.application
+package com.app.notemap.application
 
 /**
  * some general constants, for easy access

@@ -1,4 +1,4 @@
-package com.example.setupformaps
+package com.app.notemap
 
 //keep this import for simulating user movement
 import android.Manifest
@@ -12,8 +12,9 @@ import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.example.setupformaps.application.Constants
-import com.example.setupformaps.application.Notifications
+import com.example.notemap.R
+import com.app.notemap.application.Constants
+import com.app.notemap.application.Notifications
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest

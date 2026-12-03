@@ -1,4 +1,4 @@
-package com.example.setupformaps
+package com.app.notemap
 
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -12,9 +12,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.setupformaps.application.ButtonClickManager
-import com.example.setupformaps.user.Commuter
-import com.example.setupformaps.user.User
+import com.example.notemap.R
+import com.app.notemap.application.ButtonClickManager
+import com.app.notemap.user.Commuter
+import com.app.notemap.user.User
 
 
 var user: User? = null

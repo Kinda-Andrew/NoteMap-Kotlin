@@ -1,4 +1,4 @@
-package com.example.setupformaps
+package com.app.notemap
 
 import android.app.Activity
 import android.content.Context

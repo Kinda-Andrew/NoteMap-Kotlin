@@ -1,4 +1,4 @@
-package com.example.setupformaps
+package com.app.notemap
 
 import android.content.Intent
 import android.os.Bundle
@@ -8,7 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.example.setupformaps.application.Notifications
+import com.example.notemap.R
+import com.app.notemap.application.Notifications
 
 /**
  * takes a string ERROR_MESSAGE, displays it, and offers the user a button

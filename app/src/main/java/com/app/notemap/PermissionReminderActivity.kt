@@ -1,4 +1,4 @@
-package com.example.setupformaps
+package com.app.notemap
 
 import android.Manifest
 import android.content.Intent
@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.notemap.R
 
 /**
  * reminds the user of the permissions the app requires, as android doesn't let apps

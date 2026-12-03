@@ -1,4 +1,4 @@
-package com.example.setupformaps.application
+package com.app.notemap.application
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -6,13 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat.getString
-import com.example.setupformaps.NavigationActivity
-import com.example.setupformaps.R
+import com.app.notemap.NavigationActivity
+import com.example.notemap.R
 
 /**
  * Notifications are meant to standardize how notifications are sent from
@@ -20,18 +19,14 @@ import com.example.setupformaps.R
  */
 class Notifications(context: Context) {
     init {
-        //Checks to make sure the user is running Android 8 or higher
-        //purely to be safe, android 7 is not supported
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel =
-                NotificationChannel(
-                    getString(context, R.string.notification_channel_id),
-                    getString(context, R.string.notification_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH
-                )
-            val manager = context.getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
-        }
+        val channel =
+            NotificationChannel(
+                getString(context, R.string.notification_channel_id),
+                getString(context, R.string.notification_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply { enableVibration(true) }
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(channel)
     }
 
     /**

@@ -1,4 +1,4 @@
-package com.example.setupformaps.user
+package com.app.notemap.user
 
 import com.google.android.gms.maps.model.LatLng
 

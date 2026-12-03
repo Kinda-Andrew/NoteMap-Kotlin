@@ -1,8 +1,8 @@
-package com.example.setupformaps.application
+package com.app.notemap.application
 
 import android.animation.ObjectAnimator
 import android.widget.Button
-import com.example.setupformaps.R
+import com.example.notemap.R
 
 /**
  * ButtonClickManager is only used in MainMenuActivity, where more complicated
