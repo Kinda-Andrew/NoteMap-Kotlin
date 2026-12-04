@@ -1,4 +1,4 @@
-package com.example.notemap
+package com.app.notemap
 
 import org.junit.Assert.*
 import org.junit.Test
