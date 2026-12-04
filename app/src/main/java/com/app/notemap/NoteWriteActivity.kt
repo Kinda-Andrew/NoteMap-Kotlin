@@ -23,6 +23,7 @@ import java.io.File
 class NoteWriteActivity : AppCompatActivity() {
     private lateinit var noteInput: EditText
     private lateinit var storedNoteView: TextView
+    private lateinit var saveStorageNote: Button;
 
     /**
      * Sets up the screen, containing a text field the user can write in and a button
@@ -43,11 +44,12 @@ class NoteWriteActivity : AppCompatActivity() {
         noteInput = findViewById(R.id.noteInput)
         storedNoteView = findViewById(R.id.storedNote)
 
-        storedNoteView.text = getMostRecentNote()
+        val note = getMostRecentNote()
+        if (note != null) storedNoteView.text = note
+        else storedNoteView.text = getString(R.string.noSavedNoteMsg)
 
         val saveNote: Button = findViewById(R.id.saveNote)
         saveNote.setOnClickListener {
-
             user!!.setCommuterNote(noteInput.getText().toString())
             saveNoteToArchive(noteInput.getText().toString())
 
@@ -55,15 +57,20 @@ class NoteWriteActivity : AppCompatActivity() {
             finish()
         }
 
-        val saveStorageNote: Button = findViewById(R.id.saveStorageNote)
+        saveStorageNote = findViewById(R.id.saveStorageNote)
+        saveStorageNote.isEnabled = note != null;
         saveStorageNote.setOnClickListener {
-
             val note = getMostRecentNote()
-            saveNoteToArchive(note)
-            user!!.setCommuterNote(note)
+            if (note != null) {
+                saveNoteToArchive(note)
+                user!!.setCommuterNote(note)
 
-            setResult(RESULT_OK)
-            finish()
+                setResult(RESULT_OK)
+                finish()
+            }
+            else{ //can happen if the user manually deletes the files
+                saveStorageNote.isEnabled = false;
+            }
         }
     }
 
@@ -76,8 +83,8 @@ class NoteWriteActivity : AppCompatActivity() {
         noteInput.setText(user!!.getCommuterNote())
 
         val note = getMostRecentNote()
-        storedNoteView.text = note
-
+        if (note != null) storedNoteView.text = note
+        else storedNoteView.text = getString(R.string.noSavedNoteMsg)
     }
 
     /**
@@ -96,19 +103,20 @@ class NoteWriteActivity : AppCompatActivity() {
         val file = File(notesDir, fileName)
 
         file.writeText(note)
+        saveStorageNote.isEnabled = true;
     }
 
     /**
      * returns the most recent note from the archive if it exists
      * otherwise, returns "No Saved Note"
      */
-    fun getMostRecentNote(): String {
+    private fun getMostRecentNote(): String? {
         val notesDir = File(this.filesDir, "notes")
 
         // Return noSavedNoteMsg if the folder doesn't exist/is empty
 
         if (!notesDir.exists() || !notesDir.isDirectory) {
-            return getString(R.string.noSavedNoteMsg)
+            return null
         }
 
         // Find the file with the newest lastModified timestamp
@@ -116,8 +124,6 @@ class NoteWriteActivity : AppCompatActivity() {
             ?.filter { it.isFile && it.extension == "txt" }
             ?.maxByOrNull { it.lastModified() }
 
-        return latestFile?.readText() ?: getString(R.string.noSavedNoteMsg)
+        return latestFile?.readText()
     }
-
-
 }

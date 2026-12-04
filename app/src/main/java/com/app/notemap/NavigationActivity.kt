@@ -425,11 +425,10 @@ class NavigationActivity : AppCompatActivity() {
                     mNavigator?.setAudioGuidanceSettings(silentSettings)
 
 
-                    // simulate vehicle progress along the route
-
-                    mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
+                    // simulate vehicle progress along the route - for debugging in emulator
+                    /*mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
                         SimulationOptions().speedMultiplier(20f)
-                    )
+                    )*/
 
 
 
