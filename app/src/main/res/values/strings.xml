@@ -21,7 +21,8 @@
 
     <string name="permissionsMessage">This app needs both location permissions to create a route
     for you, and notification permissions to keep you on track. These can be disabled at any time in
-    settings, although the app may not function as intended without them</string>
+    settings, although the app may not function as intended without them. Additionally, the user will
+    to enable mobile data because consistent internet connection is needed for proper reminders.</string>
 
     <string name="continueString">Continue</string>
 
