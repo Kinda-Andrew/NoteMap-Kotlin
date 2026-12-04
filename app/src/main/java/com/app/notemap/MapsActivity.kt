@@ -25,7 +25,7 @@ import com.google.android.gms.maps.SupportMapFragment
  * and a button to return to MainMenuActivity
  * */
 class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
-    lateinit var mMap: GoogleMap
+    private lateinit var mMap: GoogleMap
     private lateinit var binding: ActivityMapsBinding
 
     /**

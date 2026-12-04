@@ -21,8 +21,8 @@ import java.io.File
  * The note input is saved to the user object attribute: commuterNote
  * */
 class NoteWriteActivity : AppCompatActivity() {
-    lateinit var noteInput: EditText
-    lateinit var storedNoteView: TextView
+    private lateinit var noteInput: EditText
+    private lateinit var storedNoteView: TextView
 
     /**
      * Sets up the screen, containing a text field the user can write in and a button

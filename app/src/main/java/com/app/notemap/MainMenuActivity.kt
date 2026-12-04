@@ -19,7 +19,6 @@ import com.app.notemap.user.User
 
 
 var user: User? = null
-var buttonClickManager: ButtonClickManager? = null
 
 
 /**
@@ -225,6 +224,9 @@ class MainMenuActivity : AppCompatActivity() {
         }
     }
 
+    companion object{
+        private var buttonClickManager: ButtonClickManager? = null
+    }
 }
 
 
