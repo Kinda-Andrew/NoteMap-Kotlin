@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16sp"
+    android:weightSum="100">
+
+
+    <TextView
+        android:id="@+id/errorMessage"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="70"
+        android:lineSpacingExtra="3dp"
+        android:maxLines="10"
+        android:scrollbars="vertical"
+        android:textSize="40sp"
+
+        />
+
+    <Button
+        android:id="@+id/resetApp"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="30"
+        android:text="@string/continueString"
+        android:textSize="50sp" />
+
+
+</LinearLayout>

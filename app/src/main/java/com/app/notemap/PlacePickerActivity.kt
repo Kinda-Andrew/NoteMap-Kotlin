@@ -1,25 +1,23 @@
-package com.example.setupformaps
-
-import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-
+package com.app.notemap
 
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
-//import com.example.navigationapidemo.EdgeToEdgeUtil.EdgeToEdgeMarginConfig
+import com.example.notemap.BuildConfig
+import com.example.notemap.R
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.api.net.FetchPlaceRequest
 import com.google.android.libraries.places.widget.PlaceAutocomplete
 import com.google.android.libraries.places.widget.PlaceAutocompleteActivity
 
-/** An activity to launch PlaceAutocomplete from Places SDK and fetch the selected Place. */
+/** An activity to launch PlaceAutocomplete from Places SDK and fetch the selected Place.
+ *  A place id and name are returned to the activity that started PlacePickerActivity,
+ *  which is always MainMenuActivity
+ */
 class PlacePickerActivity : AppCompatActivity() {
 
     private val autocompleteLauncher =
@@ -34,8 +32,8 @@ class PlacePickerActivity : AppCompatActivity() {
                             listOf(
                                 Place.Field.ID,
                                 Place.Field.DISPLAY_NAME,
-                          //      Place.Field.LOCATION,
-                         //       Place.Field.TYPES,
+                                //      Place.Field.LOCATION,
+                                //       Place.Field.TYPES,
                             )
                         val request =
                             FetchPlaceRequest.builder(prediction.placeId, fields)
@@ -44,11 +42,17 @@ class PlacePickerActivity : AppCompatActivity() {
                         Places.createClient(this)
                             .fetchPlace(request)
                             .addOnSuccessListener { response ->
-                                setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
+                                user?.setCommuterDestinationId(response.place.id ?: "")
+                                user?.setCommuterDestinationName(response.place.displayName ?: "")
+                               // setResult(RESULT_OK, Intent().putExtra("PLACE", response.place))
                                 finish()
                             }
                             .addOnFailureListener { exception ->
-                                Log.e(TAG, "Failed to fetch place details for ${prediction.placeId}", exception)
+                                Log.e(
+                                    TAG,
+                                    "Failed to fetch place details for ${prediction.placeId}",
+                                    exception
+                                )
                                 setResult(RESULT_CANCELED)
                                 finish()
                             }
@@ -57,12 +61,14 @@ class PlacePickerActivity : AppCompatActivity() {
                         finish()
                     }
                 }
+
                 PlaceAutocompleteActivity.RESULT_ERROR -> {
                     val status = data?.let { PlaceAutocomplete.getResultStatusFromIntent(it) }
                     Log.e(TAG, "PlaceAutocomplete failed with status: $status")
                     setResult(RESULT_CANCELED, Intent().putExtra("STATUS", status))
                     finish()
                 }
+
                 else -> {
                     setResult(RESULT_CANCELED)
                     finish()
@@ -80,32 +86,16 @@ class PlacePickerActivity : AppCompatActivity() {
         // Initialize the SDK
         Places.initializeWithNewPlacesApiEnabled(applicationContext, apiKey)
 
-        // Create a new PlacesClient instance
-        val placesClient = Places.createClient(this)
-
-
-        // Margins are only set if the edge-to-edge mode is enabled, it's enabled by default for Android
-        // V+ devices.
-        // No margins are set for pre-Android V devices.
-    //    EdgeToEdgeUtil.setMarginForEdgeToEdgeSupport(
-    //        listOf(EdgeToEdgeMarginConfig(view = findViewById(R.id.layout_container)))
-   //     )
-
         if (!Places.isInitialized()) {
             Log.e(TAG, "Places SDK is not initialized; check that MAPS_API_KEY is configured.")
-            Toast.makeText(
-                this,
-                "Places SDK is not initialized. Check your MAPS_API_KEY configuration.",
-                Toast.LENGTH_LONG,
-            )
-                .show()
             setResult(RESULT_CANCELED)
             finish()
             return
         }
 
         if (savedInstanceState == null) {
-            val autocompleteIntent = PlaceAutocomplete.IntentBuilder().setInitialQuery(user?.getCommuterDestinationName()).build(this)
+            val autocompleteIntent = PlaceAutocomplete.IntentBuilder()
+                .setInitialQuery(user?.getCommuterDestinationName()).build(this)
             autocompleteLauncher.launch(autocompleteIntent)
         }
     }
@@ -113,8 +103,5 @@ class PlacePickerActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "PlacePickerActivity"
 
-        fun getPlace(data: Intent): Place {
-            return requireNotNull(IntentCompat.getParcelableExtra(data, "PLACE", Place::class.java))
-        }
     }
 }

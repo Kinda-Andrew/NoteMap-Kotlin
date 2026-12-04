@@ -9,7 +9,6 @@ plugins {
 }
 
 
-
 allprojects {
     // Required: you must exclude the Google Play services Maps SDK from
     // your transitive dependencies. This ensures there won't be

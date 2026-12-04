@@ -1,8 +1,7 @@
-package com.example.setupformaps
-
-import org.junit.Test
+package com.app.notemap
 
 import org.junit.Assert.*
+import org.junit.Test
 
 /**
  * Example local unit test, which will execute on the development machine (host).

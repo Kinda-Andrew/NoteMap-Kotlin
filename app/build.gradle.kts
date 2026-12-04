@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 
 plugins {
+
     alias(libs.plugins.android.application)
     alias(libs.plugins.maps.secrets)
 }
@@ -19,7 +20,7 @@ secrets {
 }
 
 android {
-    namespace = "com.example.setupformaps"
+    namespace = "com.example.notemap"
     compileSdk = 37
 
     buildFeatures {
@@ -27,8 +28,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.setupformaps"
-        minSdk = 24
+        applicationId = "com.example.notemap"
+        minSdk = 27
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -113,8 +114,6 @@ dependencies {
     implementation(libs.datatransport.backend.cct)
     implementation(libs.datatransport.runtime)
     implementation(libs.joda.time)
-
-
 
 
     /*

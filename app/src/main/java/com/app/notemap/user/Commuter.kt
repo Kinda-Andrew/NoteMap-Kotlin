@@ -1,0 +1,69 @@
+package com.app.notemap.user
+
+import android.Manifest
+import android.content.Context
+import androidx.annotation.RequiresPermission
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.model.LatLng
+
+class Commuter(context: Context) : User() {
+
+
+    private var client = LocationServices.getFusedLocationProviderClient(context)
+    @Volatile
+    private var lastLocation: LatLng? = null
+    private var destinationId: String = ""
+
+    private var destinationName: String = ""
+    private var note: String = ""
+
+
+    override fun getCommuterNote(): String {
+        return note; }
+
+    override fun setCommuterNote(note: String) {
+        this.note = note; }
+
+
+    override fun setCommuterDestinationId(destinationId: String) {
+        this.destinationId = destinationId; }
+
+    override fun getCommuterDestinationId(): String {
+        return destinationId; }
+
+    override fun setCommuterDestinationName(destinationName: String) {
+        this.destinationName = destinationName; }
+
+    override fun getCommuterDestinationName(): String {
+        return destinationName; }
+
+
+    /**
+     * Immediately returns the commuter's last known location.
+     *
+     * @return The commuter's last known location
+     * */
+    override fun getCommuterLocation(): LatLng? {
+        return lastLocation
+    }
+
+    /**
+     * Asynchronously requests the user's current location. When location becomes available, it is
+     * passed to a function provided by the caller.
+     *
+     * @param func The function to be called when location becomes available
+     * */
+    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
+    override fun getCommuterLocation(func: (LatLng?) -> Unit) {
+        client.getCurrentLocation(
+            Priority.PRIORITY_HIGH_ACCURACY,
+            null
+        ).addOnSuccessListener { location ->
+            if (location == null) func(null)
+            else func(LatLng(location.latitude, location.longitude))
+        }
+    }
+
+
+}

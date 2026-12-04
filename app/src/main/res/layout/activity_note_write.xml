@@ -1,21 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:weightSum="100">
 
     <EditText
         android:id="@+id/noteInput"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:ems="10"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="40"
+        android:autofillHints=""
+        android:gravity="top|start"
         android:hint="@string/enter_note_here"
-        android:inputType="text" />
+        android:inputType="textMultiLine"
+        android:lineSpacingExtra="3dp"
+        android:maxLines="10"
+        android:scrollbars="vertical"
+        android:textSize="25sp"
+
+        />
 
     <Button
         android:id="@+id/saveNote"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/save" />
+
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="10"
+        android:text="@string/save"
+        android:textSize="25sp" />
+
+    <TextView
+        android:id="@+id/storedNote"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="40"
+        android:scrollbars="vertical"
+        android:textSize="25sp" />
+
+    <Button
+        android:id="@+id/saveStorageNote"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="10"
+        android:text="@string/saveStorageNote"
+        android:textSize="25sp" />
+
 </LinearLayout>
