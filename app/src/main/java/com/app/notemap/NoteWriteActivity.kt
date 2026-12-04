@@ -107,13 +107,11 @@ class NoteWriteActivity : AppCompatActivity() {
     }
 
     /**
-     * returns the most recent note from the archive if it exists
-     * otherwise, returns "No Saved Note"
+     * Returns the most recent note from the archive if it exists
+     * otherwise, returns `null`
      */
     private fun getMostRecentNote(): String? {
         val notesDir = File(this.filesDir, "notes")
-
-        // Return noSavedNoteMsg if the folder doesn't exist/is empty
 
         if (!notesDir.exists() || !notesDir.isDirectory) {
             return null
