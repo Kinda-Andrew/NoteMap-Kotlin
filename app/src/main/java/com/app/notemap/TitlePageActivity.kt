@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.notemap.R
@@ -14,7 +13,7 @@ import com.example.notemap.R
  * consisting of the app name, icon, and continue button
  * A few other activities also direct here when restarting the app
  */
-class TitlePageActivity : AppCompatActivity() {
+class TitlePageActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

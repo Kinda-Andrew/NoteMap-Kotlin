@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Looper
 import android.widget.Button
 import androidx.annotation.RequiresPermission
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.example.notemap.R
@@ -21,14 +20,12 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.navigation.ArrivalEvent
 import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
 import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
-import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
 
 
@@ -41,8 +38,7 @@ import com.google.android.libraries.navigation.Waypoint
  * so the app never has location information outside of this activity or maps
  * activity
  */
-class NavigationActivity : AppCompatActivity() {
-
+class NavigationActivity : BaseActivity() {
     private var mNavigator: Navigator? = null
     private var mNavFragment: NavigationFragment? = null
     private var mRoutingOptions: RoutingOptions? = null

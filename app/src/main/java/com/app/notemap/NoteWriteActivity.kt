@@ -5,7 +5,6 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.notemap.R
@@ -20,7 +19,7 @@ import java.io.File
  * Note input is not required
  * The note input is saved to the user object attribute: commuterNote
  * */
-class NoteWriteActivity : AppCompatActivity() {
+class NoteWriteActivity : BaseActivity() {
     private lateinit var noteInput: EditText
     private lateinit var storedNoteView: TextView
     private lateinit var saveStorageNote: Button;
@@ -107,13 +106,11 @@ class NoteWriteActivity : AppCompatActivity() {
     }
 
     /**
-     * returns the most recent note from the archive if it exists
-     * otherwise, returns "No Saved Note"
+     * Returns the most recent note from the archive if it exists
+     * otherwise, returns `null`
      */
     private fun getMostRecentNote(): String? {
         val notesDir = File(this.filesDir, "notes")
-
-        // Return noSavedNoteMsg if the folder doesn't exist/is empty
 
         if (!notesDir.exists() || !notesDir.isDirectory) {
             return null

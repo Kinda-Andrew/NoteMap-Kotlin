@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.notemap.R
@@ -16,7 +15,7 @@ import com.app.notemap.application.Notifications
  * to reset the app. Ideally, ERROR_MESSAGE includes a way to fix the error,
  * but not always
  */
-class ErrorPageActivity : AppCompatActivity() {
+class ErrorPageActivity : BaseActivity() {
     /**
      * sets the text onscreen to the ERROR_MESSAGE, or a default
      * message if nothing was passed.

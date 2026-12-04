@@ -9,7 +9,6 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,7 +19,7 @@ import com.example.notemap.R
  * force a popup every time the app starts. Just text and a button leading to the main menu
  * trigger permissions here too
  */
-class PermissionReminderActivity : AppCompatActivity() {
+class PermissionReminderActivity : BaseActivity() {
 
     /**
      * displays text and button, explaining why permissions are necessary.
@@ -95,12 +94,16 @@ class PermissionReminderActivity : AppCompatActivity() {
     private val requestMultiplePermissionsLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        val fineLocationGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
-        val coarseLocationGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+        val fineLocationGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        val coarseLocationGranted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
         val notificationsGranted =
             // Granted at install time below Android 13
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                    || permissions[Manifest.permission.POST_NOTIFICATIONS] ?: false
+            || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+
+        // it is safer to recheck current permission state rather than trusting the callback results,
+        // since the user might have changed permissions from settings while the request was pending
+        // (however this would only realistically happen if somebody was trying to break our app)
 
         if ((fineLocationGranted || coarseLocationGranted) && notificationsGranted) {
             //all permissions necessary received
@@ -110,8 +113,6 @@ class PermissionReminderActivity : AppCompatActivity() {
             displayErrorActivity(getString(R.string.general_missing_perms_error), context)
         }
     }
-
-
 }
 
 
