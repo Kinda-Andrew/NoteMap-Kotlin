@@ -1,6 +1,5 @@
 package com.app.notemap
 
-//keep this import for simulating user movement
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -22,12 +21,14 @@ import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.GoogleMap.CameraPerspective
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.navigation.ArrivalEvent
 import com.google.android.libraries.navigation.AudioGuidanceSettings
 import com.google.android.libraries.navigation.NavigationApi
 import com.google.android.libraries.navigation.NavigationFragment
 import com.google.android.libraries.navigation.Navigator
 import com.google.android.libraries.navigation.RoutingOptions
+import com.google.android.libraries.navigation.SimulationOptions
 import com.google.android.libraries.navigation.Waypoint
 
 
@@ -425,11 +426,11 @@ class NavigationActivity : AppCompatActivity() {
 
 
                     // simulate vehicle progress along the route
-                    /*
+
                     mNavigator?.simulator?.simulateLocationsAlongExistingRoute(
                         SimulationOptions().speedMultiplier(20f)
                     )
-                    */
+
 
 
                     // start turn-by-turn guidance along the current route.
@@ -446,9 +447,11 @@ class NavigationActivity : AppCompatActivity() {
                     //simulate deviation notification at the beginning of the route
                     //debugging or testing only
                     /*
-                    mNavigator?.simulator?.setUserLocation(LatLng(
-                         37.421, -122.076
-                    ))
+                    mNavigator?.simulator?.setUserLocation(
+                        LatLng(
+                            37.421, -122.076
+                        )
+                    )
                     mNavigator?.simulator?.setUserLocation(LatLng(
                          37.44, -122.079
                     ))
