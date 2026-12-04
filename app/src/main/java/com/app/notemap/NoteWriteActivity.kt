@@ -20,7 +20,7 @@ import java.io.File
  * Note input is not required
  * The note input is saved to the user object attribute: commuterNote
  * */
-class NoteWriteActivity : AppCompatActivity() {
+class NoteWriteActivity : BaseActivity() {
     private lateinit var noteInput: EditText
     private lateinit var storedNoteView: TextView
     private lateinit var saveStorageNote: Button;

@@ -14,7 +14,7 @@ import com.example.notemap.R
  * consisting of the app name, icon, and continue button
  * A few other activities also direct here when restarting the app
  */
-class TitlePageActivity : AppCompatActivity() {
+class TitlePageActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

@@ -12,7 +12,7 @@ import com.example.notemap.R
 /**
  * displays the user's note, and a button to return to either navigation or map
  */
-class NoteViewActivity : AppCompatActivity() {
+class NoteViewActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

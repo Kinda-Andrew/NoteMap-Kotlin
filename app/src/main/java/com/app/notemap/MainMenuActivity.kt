@@ -31,7 +31,7 @@ var user: User? = null
  * buttons are gray when unavailable, yellow when they are next to do,
  * and green once complete
  * */
-class MainMenuActivity : AppCompatActivity() {
+class MainMenuActivity : BaseActivity() {
 
 
     /**

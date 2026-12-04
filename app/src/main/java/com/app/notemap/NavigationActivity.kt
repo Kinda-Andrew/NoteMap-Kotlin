@@ -41,8 +41,7 @@ import com.google.android.libraries.navigation.Waypoint
  * so the app never has location information outside of this activity or maps
  * activity
  */
-class NavigationActivity : AppCompatActivity() {
-
+class NavigationActivity : BaseActivity() {
     private var mNavigator: Navigator? = null
     private var mNavFragment: NavigationFragment? = null
     private var mRoutingOptions: RoutingOptions? = null

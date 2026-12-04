@@ -18,8 +18,7 @@ import com.google.android.libraries.places.widget.PlaceAutocompleteActivity
  *  A place id and name are returned to the activity that started PlacePickerActivity,
  *  which is always MainMenuActivity
  */
-class PlacePickerActivity : AppCompatActivity() {
-
+class PlacePickerActivity : BaseActivity() {
     private val autocompleteLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val data = result.data

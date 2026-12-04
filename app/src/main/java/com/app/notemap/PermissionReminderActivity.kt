@@ -20,7 +20,7 @@ import com.example.notemap.R
  * force a popup every time the app starts. Just text and a button leading to the main menu
  * trigger permissions here too
  */
-class PermissionReminderActivity : AppCompatActivity() {
+class PermissionReminderActivity : BaseActivity() {
 
     /**
      * displays text and button, explaining why permissions are necessary.

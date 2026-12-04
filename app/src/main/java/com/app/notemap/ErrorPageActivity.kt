@@ -16,7 +16,7 @@ import com.app.notemap.application.Notifications
  * to reset the app. Ideally, ERROR_MESSAGE includes a way to fix the error,
  * but not always
  */
-class ErrorPageActivity : AppCompatActivity() {
+class ErrorPageActivity : BaseActivity() {
     /**
      * sets the text onscreen to the ERROR_MESSAGE, or a default
      * message if nothing was passed.

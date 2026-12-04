@@ -15,10 +15,9 @@
         android:layout_weight="70"
         android:gravity="center"
         android:lineSpacingExtra="3dp"
-        android:maxLines="14"
-        android:scrollbars="vertical"
         android:textSize="30sp"
-
+        android:autoSizeTextType="uniform"
+        android:padding="16dp"
         />
 
     <Button
