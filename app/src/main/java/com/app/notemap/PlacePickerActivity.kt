@@ -103,8 +103,5 @@ class PlacePickerActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "PlacePickerActivity"
 
-        fun getPlace(data: Intent): Place {
-            return requireNotNull(IntentCompat.getParcelableExtra(data, "PLACE", Place::class.java))
-        }
     }
 }
